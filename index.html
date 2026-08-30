@@ -146,6 +146,13 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
   <div class="mtitle">新增预约</div>
   <form id="bookingForm">
     <div class="field"><label>患者</label><select id="bp"></select></div>
+    <div id="newPatientFields" style="display:none">
+      <div class="two">
+        <div class="field"><label>新患者姓名 *</label><input id="bpNewName" class="input" placeholder="输入姓名"></div>
+        <div class="field"><label>手机号后四位（选填）</label><input id="bpNewPhone4" class="input" maxlength="4" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label>长期备注（选填）</label><textarea id="bpNewLong" rows="2"></textarea></div>
+    </div>
     <div class="two">
       <div class="field"><label>日期</label><input id="bd" class="input" type="date"></div>
       <div class="field"><label>开始时间</label><select id="bt"></select></div>
@@ -168,9 +175,42 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
     <div class="field"><label>姓名 *</label><input id="pname" class="input" required></div>
     <div class="field"><label>手机号后四位（选填）</label><input id="phone4" class="input" maxlength="4" inputmode="numeric"></div>
     <div class="field"><label>长期备注（选填）</label><textarea id="plong" rows="3"></textarea></div>
-    <div class="actions"><button class="btn" type="button" id="patientCancel">取消</button><button class="btn primary" type="submit">保存</button></div>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn" type="button" id="deletePatientBtn" style="display:none;color:var(--danger)">删除患者</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="button" id="patientCancel">取消</button>
+        <button class="btn primary" type="submit">保存</button>
+      </div>
+    </div>
   </form>
   <div id="history" class="history"></div>
+</div></dialog>
+
+<dialog id="appointmentDialog"><div class="modal">
+  <div class="mtitle">预约详情</div>
+  <form id="appointmentForm">
+    <input id="aid" type="hidden">
+    <div class="field"><label>患者</label><select id="apPatient"></select></div>
+    <div class="two">
+      <div class="field"><label>日期</label><input id="apDate" class="input" type="date"></div>
+      <div class="field"><label>开始时间</label><select id="apTime"></select></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>治疗时长</label>
+        <select id="apDur"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90">90 分钟</option></select>
+      </div>
+      <div class="field"><label>疾病名称</label><input id="apDisease" class="input" required></div>
+    </div>
+    <div class="field"><label>本次治疗备注（选填）</label><textarea id="apNote" rows="2"></textarea></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:2px">手机端直接修改“日期 / 开始时间”即可移动预约，不再使用长按拖动。</div>
+    <div class="actions" style="justify-content:space-between">
+      <button class="btn" type="button" id="deleteAppointmentBtn" style="color:var(--danger)">删除预约</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="button" id="appointmentCancel">取消</button>
+        <button class="btn primary" type="submit">保存修改</button>
+      </div>
+    </div>
+  </form>
 </div></dialog>
 
 <script>
@@ -226,12 +266,8 @@ function makeApptButton(a,continuation){
   }else{
     b.innerHTML="<b>"+esc(p?p.name:"患者")+"</b><span>"+esc(a.disease)+" · "+ft(a.start)+"–"+ft(a.end)+"</span>";
     b.setAttribute("data-id",String(a.id));
-    b.addEventListener("click",function(){
-      if(b.getAttribute("data-moved")==="1"){b.setAttribute("data-moved","0");return;}
-      openPatient(a.patientId);
-    });
+    b.addEventListener("click",function(){openAppointment(a.id);});
     setupDesktopDrag(b,a);
-    setupTouchDrag(b,a);
   }
   return b;
 }
@@ -266,7 +302,7 @@ function renderDay(){
 
 function renderWeek(){
   var end=plus(weekAnchor,6);
-  $("weekTitle").innerHTML=(weekAnchor.getMonth()+1)+"月"+weekAnchor.getDate()+"日 — "+(end.getMonth()+1)+"月"+end.getDate()+"日<small>电脑拖动；手机长按约 0.45 秒后拖动</small>";
+  $("weekTitle").innerHTML=(weekAnchor.getMonth()+1)+"月"+weekAnchor.getDate()+"日 — "+(end.getMonth()+1)+"月"+end.getDate()+"日<small>电脑可拖动；手机点预约后直接修改时间</small>";
   var g=$("weekGrid");g.innerHTML="";
   var blank=document.createElement("div");blank.className="wh";g.appendChild(blank);
   var days=[],i,l,t,d,ds,h,ti,c,a,f;
@@ -315,9 +351,23 @@ function renderPatients(){
 }
 
 function fillPatientSelect(){
-  var s=$("bp"),i,p;s.innerHTML="";
-  if(!db.patients.length){var o=document.createElement("option");o.value="";o.textContent="请先新增患者";s.appendChild(o);return;}
-  for(i=0;i<db.patients.length;i++){p=db.patients[i];var op=document.createElement("option");op.value=String(p.id);op.textContent=p.name+(p.phone4?" · "+p.phone4:"");s.appendChild(op);}
+  var s=$("bp"),i,p,op;s.innerHTML="";
+  for(i=0;i<db.patients.length;i++){
+    p=db.patients[i];
+    op=document.createElement("option");
+    op.value=String(p.id);
+    op.textContent=p.name+(p.phone4?" · "+p.phone4:"");
+    s.appendChild(op);
+  }
+  op=document.createElement("option");
+  op.value="__new__";
+  op.textContent="＋ 新增患者";
+  s.appendChild(op);
+  if(!db.patients.length)s.value="__new__";
+  toggleBookingNewPatient();
+}
+function toggleBookingNewPatient(){
+  $("newPatientFields").style.display=$("bp").value==="__new__"?"block":"none";
 }
 function fillTimes(){
   var ds=$("bd").value,du=Number($("bdu").value),old=$("bt").value,s=$("bt");s.innerHTML="";
@@ -325,7 +375,6 @@ function fillTimes(){
   if(old){for(i=0;i<s.options.length;i++)if(s.options[i].value===old){s.value=old;break;}}
 }
 function openBooking(ds,t){
-  if(!db.patients.length){openPatient(null);return;}
   fillPatientSelect();$("bd").value=ds||currentDay;$("bdu").value="90";fillTimes();
   if(t){var i;for(i=0;i<$("bt").options.length;i++)if($("bt").options[i].value===t){$("bt").value=t;break;}}
   $("bookingDialog").showModal();
@@ -335,6 +384,7 @@ function openPatient(id){
   $("pid").value=p?String(p.id):"";
   $("pname").value=p?p.name:"";$("phone4").value=p&&p.phone4?p.phone4:"";$("plong").value=p&&p.longNote?p.longNote:"";
   $("patientTitle").textContent=p?"患者档案":"新增患者";
+  $("deletePatientBtn").style.display=p?"inline-block":"none";
   var h=$("history");h.innerHTML="";
   if(p){
     var title=document.createElement("div");title.className="mtitle";title.style.marginTop="12px";title.textContent="治疗历史";h.appendChild(title);
@@ -372,34 +422,48 @@ function setupDropCell(cell){
 }
 function findApp(id){var i;for(i=0;i<db.appointments.length;i++)if(db.appointments[i].id===id)return db.appointments[i];return null;}
 
-function setupTouchDrag(el,a){
-  var timer=null,startX=0,startY=0,active=false;
-  el.addEventListener("pointerdown",function(e){
-    if(e.pointerType==="mouse")return;
-    startX=e.clientX;startY=e.clientY;active=false;
-    timer=setTimeout(function(){
-      active=true;dragId=a.id;el.setAttribute("data-moved","1");el.classList.add("dragging");
-      try{el.setPointerCapture(e.pointerId);}catch(err){}
-      try{if(navigator.vibrate)navigator.vibrate(18);}catch(err2){}
-    },450);
-  });
-  el.addEventListener("pointermove",function(e){
-    if(e.pointerType==="mouse")return;
-    if(!active){
-      var dx=e.clientX-startX,dy=e.clientY-startY;if(Math.sqrt(dx*dx+dy*dy)>12){clearTimeout(timer);timer=null;}return;
-    }
-    if(e.cancelable)e.preventDefault();clearTargets();
-    var c=cellFromPoint(e.clientX,e.clientY);if(c&&canMove(a,c))c.classList.add("target");
-  });
-  function finish(e){
-    clearTimeout(timer);timer=null;if(!active)return;
-    if(e.cancelable)e.preventDefault();
-    var c=cellFromPoint(e.clientX,e.clientY);if(c&&canMove(a,c))moveBooking(a,c);
-    active=false;dragId=null;clearTargets();el.classList.remove("dragging");
-    setTimeout(function(){el.setAttribute("data-moved","0");},300);
+
+function fillAppointmentPatientSelect(selected){
+  var s=$("apPatient"),i,p,op;s.innerHTML="";
+  for(i=0;i<db.patients.length;i++){
+    p=db.patients[i];op=document.createElement("option");
+    op.value=String(p.id);op.textContent=p.name+(p.phone4?" · "+p.phone4:"");
+    s.appendChild(op);
   }
-  el.addEventListener("pointerup",finish);
-  el.addEventListener("pointercancel",function(){clearTimeout(timer);timer=null;active=false;dragId=null;clearTargets();el.classList.remove("dragging");});
+  s.value=String(selected);
+}
+function fillAppointmentTimes(){
+  var a=findApp(Number($("aid").value)),ds=$("apDate").value,du=Number($("apDur").value),old=$("apTime").value,s=$("apTime");
+  s.innerHTML="";
+  var i,t,m,op;
+  for(i=0;i<times.length;i++){
+    t=times[i];m=tm(t);
+    if(valid(m,du)&&lane(ds,m,du,a?a.id:null)>=0){
+      op=document.createElement("option");op.value=t;op.textContent=t;s.appendChild(op);
+    }
+  }
+  if(old){
+    for(i=0;i<s.options.length;i++)if(s.options[i].value===old){s.value=old;break;}
+  }
+}
+function openAppointment(id){
+  var a=findApp(id);if(!a)return;
+  $("aid").value=String(a.id);
+  fillAppointmentPatientSelect(a.patientId);
+  $("apDate").value=a.date;
+  $("apDur").value=String(a.end-a.start);
+  $("apDisease").value=a.disease;
+  $("apNote").value=a.note||"";
+  $("apTime").innerHTML="";
+  var i,t,m,op,target=ft(a.start);
+  for(i=0;i<times.length;i++){
+    t=times[i];m=tm(t);
+    if(valid(m,a.end-a.start)&&lane(a.date,m,a.end-a.start,a.id)>=0){
+      op=document.createElement("option");op.value=t;op.textContent=t;$("apTime").appendChild(op);
+    }
+  }
+  $("apTime").value=target;
+  $("appointmentDialog").showModal();
 }
 
 function renderAll(){renderDay();renderWeek();renderPatients();}
@@ -415,8 +479,29 @@ $("newPatientBtn").addEventListener("click",function(){openPatient(null);});
 $("search").addEventListener("input",renderPatients);
 $("bd").addEventListener("change",fillTimes);
 $("bdu").addEventListener("change",fillTimes);
+$("bp").addEventListener("change",toggleBookingNewPatient);
+$("apDate").addEventListener("change",fillAppointmentTimes);
+$("apDur").addEventListener("change",fillAppointmentTimes);
 $("bookingCancel").addEventListener("click",function(){$("bookingDialog").close();});
 $("patientCancel").addEventListener("click",function(){$("patientDialog").close();});
+$("appointmentCancel").addEventListener("click",function(){$("appointmentDialog").close();});
+$("deleteAppointmentBtn").addEventListener("click",function(){
+  var id=Number($("aid").value);if(!id)return;
+  if(confirm("确定删除这条预约吗？")){
+    db.appointments=db.appointments.filter(function(a){return a.id!==id;});
+    save();$("appointmentDialog").close();renderAll();
+  }
+});
+$("deletePatientBtn").addEventListener("click",function(){
+  var id=Number($("pid").value);if(!id)return;
+  var count=db.appointments.filter(function(a){return a.patientId===id;}).length;
+  var msg=count?"该患者有 "+count+" 条治疗记录。删除患者会同时删除这些预约记录，确定继续吗？":"确定删除该患者吗？";
+  if(confirm(msg)){
+    db.patients=db.patients.filter(function(p){return p.id!==id;});
+    db.appointments=db.appointments.filter(function(a){return a.patientId!==id;});
+    save();$("patientDialog").close();renderAll();
+  }
+});
 
 $("patientForm").addEventListener("submit",function(e){
   e.preventDefault();
@@ -431,12 +516,41 @@ $("patientForm").addEventListener("submit",function(e){
 
 $("bookingForm").addEventListener("submit",function(e){
   e.preventDefault();
-  var pid=Number($("bp").value),ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value);
+  var raw=$("bp").value,pid=0;
+  if(raw==="__new__"){
+    var nn=$("bpNewName").value.replace(/^\s+|\s+$/g,"");
+    var np=$("bpNewPhone4").value.replace(/\s/g,"");
+    var nl=$("bpNewLong").value.replace(/^\s+|\s+$/g,"");
+    if(!nn){alert("请填写新患者姓名");return;}
+    if(np&&!/^\d{1,4}$/.test(np)){alert("手机号后四位请只填写数字");return;}
+    pid=newid();
+    db.patients.push({id:pid,name:nn,phone4:np,longNote:nl});
+  }else{
+    pid=Number(raw);
+  }
+  var ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value);
   var disease=$("bdisease").value.replace(/^\s+|\s+$/g,""),note=$("bnote").value.replace(/^\s+|\s+$/g,"");
   if(!pid||!ds||!t||!disease)return;
-  var s=tm(t),l=lane(ds,s,du,null);if(l<0||!valid(s,du)){alert("该时间段已经无法预约");return;}
+  var s=tm(t),l=lane(ds,s,du,null);
+  if(l<0||!valid(s,du)){alert("该时间段已经无法预约");return;}
   db.appointments.push({id:newid(),patientId:pid,date:ds,start:s,end:s+du,lane:l,disease:disease,note:note});
-  save();$("bdisease").value="";$("bnote").value="";$("bookingDialog").close();renderAll();
+  save();
+  $("bdisease").value="";$("bnote").value="";
+  $("bpNewName").value="";$("bpNewPhone4").value="";$("bpNewLong").value="";
+  $("bookingDialog").close();renderAll();
+});
+
+
+$("appointmentForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var id=Number($("aid").value),a=findApp(id);if(!a)return;
+  var pid=Number($("apPatient").value),ds=$("apDate").value,t=$("apTime").value,du=Number($("apDur").value);
+  var disease=$("apDisease").value.replace(/^\s+|\s+$/g,""),note=$("apNote").value.replace(/^\s+|\s+$/g,"");
+  if(!pid||!ds||!t||!disease)return;
+  var s=tm(t),l=lane(ds,s,du,id);
+  if(l<0||!valid(s,du)){alert("该时间段无法安排，请选择其他时间");return;}
+  a.patientId=pid;a.date=ds;a.start=s;a.end=s+du;a.lane=l;a.disease=disease;a.note=note;
+  save();$("appointmentDialog").close();renderAll();
 });
 
 window.onerror=function(){try{$("notice").style.display="block";}catch(e){}};
