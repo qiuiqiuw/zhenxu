@@ -133,11 +133,38 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
     <div id="patientList" class="patientList"></div>
   </section>
 
+
+  <section id="dataPage" class="page">
+    <div class="patientList" style="padding:14px">
+      <div class="mtitle">数据管理</div>
+      <div id="dataSummary" style="font-size:12px;line-height:1.8;color:var(--muted);margin-bottom:12px"></div>
+      <div class="field">
+        <label>导入方式</label>
+        <select id="importMode">
+          <option value="merge" selected>合并导入（推荐）</option>
+          <option value="overwrite">覆盖当前数据</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn" id="exportBtn" type="button">导出备份</button>
+        <label class="btn" style="display:flex;align-items:center;justify-content:center">
+          导入备份<input id="importInput" type="file" accept="application/json" style="display:none">
+        </label>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn" id="trashBtn" type="button" style="width:100%">最近删除</button>
+      <div style="font-size:10px;color:var(--muted);margin-top:10px">
+        主存储优先使用 IndexedDB；若浏览器不支持会自动切换兼容存储。删除记录保留 30 天，可恢复。
+      </div>
+    </div>
+  </section>
+
   <nav class="bottom">
-    <div class="bottomInner">
+    <div class="bottomInner" style="grid-template-columns:repeat(4,1fr)">
       <button class="nav active" data-page="todayPage"><strong>◷</strong>今天</button>
       <button class="nav" data-page="weekPage"><strong>▦</strong>周</button>
       <button class="nav" data-page="patientsPage"><strong>♙</strong>患者</button>
+      <button class="nav" data-page="dataPage"><strong>⚙</strong>数据</button>
     </div>
   </nav>
 </div>
@@ -151,6 +178,7 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
         <div class="field"><label>新患者姓名 *</label><input id="bpNewName" class="input" placeholder="输入姓名"></div>
         <div class="field"><label>手机号后四位（选填）</label><input id="bpNewPhone4" class="input" maxlength="4" inputmode="numeric"></div>
       </div>
+      <div class="field"><label>常用疾病（选填，可多个）</label><textarea id="bpNewDiseases" rows="2" placeholder="每行一个"></textarea></div>
       <div class="field"><label>长期备注（选填）</label><textarea id="bpNewLong" rows="2"></textarea></div>
     </div>
     <div class="two">
@@ -161,7 +189,10 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
       <div class="field"><label>治疗时长</label>
         <select id="bdu"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90" selected>90 分钟</option></select>
       </div>
-      <div class="field"><label>疾病名称</label><input id="bdisease" class="input" required placeholder="如：颈椎病"></div>
+      <div class="field"><label>疾病名称（选填）</label>
+        <select id="bdiseaseSelect"></select>
+        <input id="bdiseaseCustom" class="input" placeholder="自定义疾病名称（可留空）" style="display:none;margin-top:6px">
+      </div>
     </div>
     <div class="field"><label>本次治疗备注（选填）</label><textarea id="bnote" rows="2"></textarea></div>
     <div class="actions"><button class="btn" type="button" id="bookingCancel">取消</button><button class="btn primary" type="submit">保存预约</button></div>
@@ -174,9 +205,13 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
     <input id="pid" type="hidden">
     <div class="field"><label>姓名 *</label><input id="pname" class="input" required></div>
     <div class="field"><label>手机号后四位（选填）</label><input id="phone4" class="input" maxlength="4" inputmode="numeric"></div>
+    <div class="field"><label>常用疾病（选填，可多个）</label>
+      <textarea id="pdiseases" rows="2" placeholder="每行一个，例如：颈椎病&#10;腰痛&#10;膝骨关节炎"></textarea>
+      <div style="font-size:10px;color:var(--muted);margin-top:4px">新增预约时可直接下拉选择，也可以留空。</div>
+    </div>
     <div class="field"><label>长期备注（选填）</label><textarea id="plong" rows="3"></textarea></div>
     <div class="actions" style="justify-content:space-between">
-      <button class="btn" type="button" id="deletePatientBtn" style="display:none;color:var(--danger)">删除患者</button>
+      <button class="btn" type="button" id="deletePatientBtn" style="display:none;color:var(--danger);border-color:#f1c7c3;background:#fff7f6">删除患者</button>
       <div style="display:flex;gap:8px">
         <button class="btn" type="button" id="patientCancel">取消</button>
         <button class="btn primary" type="submit">保存</button>
@@ -199,12 +234,15 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
       <div class="field"><label>治疗时长</label>
         <select id="apDur"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90">90 分钟</option></select>
       </div>
-      <div class="field"><label>疾病名称</label><input id="apDisease" class="input" required></div>
+      <div class="field"><label>疾病名称（选填）</label>
+        <select id="apDiseaseSelect"></select>
+        <input id="apDiseaseCustom" class="input" placeholder="自定义疾病名称（可留空）" style="display:none;margin-top:6px">
+      </div>
     </div>
     <div class="field"><label>本次治疗备注（选填）</label><textarea id="apNote" rows="2"></textarea></div>
     <div style="font-size:10px;color:var(--muted);margin-top:2px">手机端直接修改“日期 / 开始时间”即可移动预约，不再使用长按拖动。</div>
     <div class="actions" style="justify-content:space-between">
-      <button class="btn" type="button" id="deleteAppointmentBtn" style="color:var(--danger)">删除预约</button>
+      <button class="btn" type="button" id="deleteAppointmentBtn" style="color:var(--danger);border-color:#f1c7c3;background:#fff7f6">删除预约</button>
       <div style="display:flex;gap:8px">
         <button class="btn" type="button" id="appointmentCancel">取消</button>
         <button class="btn primary" type="submit">保存修改</button>
@@ -213,18 +251,104 @@ dialog::backdrop{background:rgba(0,0,0,.34)}
   </form>
 </div></dialog>
 
+<dialog id="trashDialog"><div class="modal">
+  <div class="mtitle">最近删除</div>
+  <div id="trashList"></div>
+  <div class="actions"><button class="btn" type="button" id="trashClose">关闭</button></div>
+</div></dialog>
+
 <script>
 (function(){
 "use strict";
-var KEY="zhenxuStableV21";
+var LEGACY_KEYS=["zhenxuStableV21","zhenxuV2Fresh"];
+var DB_NAME="zhenxuDB";
+var DB_VERSION=1;
+var FALLBACK_KEY="zhenxuFallbackV241";
+var storageMode="IndexedDB";
 var times=["08:00","08:30","09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"];
 var windows=[[480,690],[810,1020]];
 var colors=["#edf5ff","#eef8f1","#f6f0fb","#fff4e9","#fceff2","#edf7f7"];
-var db;
-try{db=JSON.parse(localStorage.getItem(KEY)||'{"patients":[],"appointments":[]}');}
-catch(e){db={patients:[],appointments:[]};}
-if(!db.patients)db.patients=[];
-if(!db.appointments)db.appointments=[];
+var db={patients:[],appointments:[],trash:[],meta:{lastBackup:null}};
+var idb=null;
+
+function openDB(cb){
+  var req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=function(e){
+    var d=e.target.result;
+    if(!d.objectStoreNames.contains("state"))d.createObjectStore("state");
+  };
+  req.onsuccess=function(e){idb=e.target.result;storageMode="IndexedDB";loadDB(cb);};
+  req.onerror=function(){
+    storageMode="localStorage 兼容模式";
+    try{
+      var raw=localStorage.getItem(FALLBACK_KEY);
+      if(raw)db=JSON.parse(raw);
+      if(!db.patients)db.patients=[];
+      if(!db.appointments)db.appointments=[];
+      if(!db.trash)db.trash=[];
+      if(!db.meta)db.meta={lastBackup:null};
+    }catch(err){}
+    $("notice").style.display="block";
+    $("notice").textContent="当前浏览器无法使用 IndexedDB，已切换到兼容存储。请及时导出备份。";
+    cb();
+  };
+}
+function loadDB(cb){
+  var tx=idb.transaction("state","readonly"),st=tx.objectStore("state"),r=st.get("main");
+  r.onsuccess=function(){
+    if(r.result){
+      db=r.result;
+      if(!db.patients)db.patients=[];
+      if(!db.appointments)db.appointments=[];
+      if(!db.trash)db.trash=[];
+      if(!db.meta)db.meta={lastBackup:null};
+      purgeTrash();
+      cb();
+    }else{
+      migrateLegacy(function(){save(cb);});
+    }
+  };
+}
+function migrateLegacy(cb){
+  var migrated=null,i,k;
+  for(i=0;i<LEGACY_KEYS.length;i++){
+    k=LEGACY_KEYS[i];
+    try{
+      var raw=localStorage.getItem(k);
+      if(raw){migrated=JSON.parse(raw);break;}
+    }catch(e){}
+  }
+  if(migrated){
+    db.patients=migrated.patients||[];
+    db.appointments=migrated.appointments||[];
+  }
+  db.trash=[];
+  db.meta={lastBackup:null};
+  cb();
+}
+function save(cb){
+  if(!idb){
+    try{localStorage.setItem(FALLBACK_KEY,JSON.stringify(db));}
+    catch(e){alert("本机保存失败，请立即导出备份。");}
+    if(cb)cb();return;
+  }
+  try{
+    var tx=idb.transaction("state","readwrite"),st=tx.objectStore("state");
+    st.put(db,"main");
+    tx.oncomplete=function(){if(cb)cb();};
+    tx.onerror=function(){
+      $("notice").style.display="block";
+      $("notice").textContent="本机数据库保存失败，请立即导出备份。";
+    };
+  }catch(e){
+    $("notice").style.display="block";
+    $("notice").textContent="本机数据库保存失败，请立即导出备份。";
+  }
+}
+function purgeTrash(){
+  var cutoff=Date.now()-30*24*60*60*1000;
+  db.trash=(db.trash||[]).filter(function(x){return x.deletedAt>=cutoff;});
+}
 
 var currentDay=iso(new Date());
 var weekAnchor=monday(new Date());
@@ -234,13 +358,18 @@ function $(id){return document.getElementById(id);}
 function pad(n){return String(n).length<2?"0"+n:String(n);}
 function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
 function parseDate(s){var a=s.split("-");return new Date(Number(a[0]),Number(a[1])-1,Number(a[2]));}
+function validISODate(s){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+  var a=s.split("-"),y=Number(a[0]),m=Number(a[1]),d=Number(a[2]);
+  var x=new Date(y,m-1,d);
+  return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d;
+}
 function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;}
 function plus(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
 function tm(t){var a=t.split(":");return Number(a[0])*60+Number(a[1]);}
 function ft(m){return pad(Math.floor(m/60))+":"+pad(m%60);}
 function valid(s,d){var i;for(i=0;i<windows.length;i++){if(s>=windows[i][0]&&s+d<=windows[i][1])return true;}return false;}
 function overlap(a,b,c,d){return a<d&&c<b;}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function newid(){return Date.now()+Math.floor(Math.random()*1000);}
 function dayApps(ds){return db.appointments.filter(function(a){return a.date===ds;});}
@@ -256,6 +385,7 @@ function showPage(pageId){
   if(pageId==="todayPage"){currentDay=iso(new Date());renderDay();}
   if(pageId==="weekPage")renderWeek();
   if(pageId==="patientsPage")renderPatients();
+  if(pageId==="dataPage")renderDataSummary();
 }
 
 function makeApptButton(a,continuation){
@@ -264,11 +394,11 @@ function makeApptButton(a,continuation){
   if(continuation){
     b.innerHTML="<span>↳ "+esc(p?p.name:"患者")+"</span>";
   }else{
-    b.innerHTML="<b>"+esc(p?p.name:"患者")+"</b><span>"+esc(a.disease)+" · "+ft(a.start)+"–"+ft(a.end)+"</span>";
-    b.setAttribute("data-id",String(a.id));
-    b.addEventListener("click",function(){openAppointment(a.id);});
-    setupDesktopDrag(b,a);
+    b.innerHTML="<b>"+esc(p?p.name:"患者")+"</b><span>"+(a.disease?esc(a.disease)+" · ":"")+ft(a.start)+"–"+ft(a.end)+"</span>";
   }
+  b.setAttribute("data-id",String(a.id));
+  b.addEventListener("click",function(){openAppointment(a.id);});
+  if(!continuation)setupDesktopDrag(b,a);
   return b;
 }
 
@@ -369,6 +499,39 @@ function fillPatientSelect(){
 function toggleBookingNewPatient(){
   $("newPatientFields").style.display=$("bp").value==="__new__"?"block":"none";
 }
+
+function getPatientDiseases(pid){
+  var p=findPatient(Number(pid));
+  if(!p||!p.diseases)return [];
+  return p.diseases;
+}
+function fillDiseaseSelect(selectId,customId,pid,current){
+  var s=$(selectId),c=$(customId),list=getPatientDiseases(pid),i,op,matched=false;
+  s.innerHTML="";
+  op=document.createElement("option");op.value="";op.textContent="不填写";s.appendChild(op);
+  for(i=0;i<list.length;i++){
+    op=document.createElement("option");op.value=list[i];op.textContent=list[i];s.appendChild(op);
+    if(current===list[i])matched=true;
+  }
+  op=document.createElement("option");op.value="__custom__";op.textContent="＋ 其他 / 自定义";s.appendChild(op);
+  if(current){
+    if(matched){s.value=current;c.value="";c.style.display="none";}
+    else{s.value="__custom__";c.value=current;c.style.display="block";}
+  }else{
+    s.value="";
+    c.value="";
+    c.style.display="none";
+  }
+}
+function selectedDisease(selectId,customId){
+  var v=$(selectId).value;
+  if(v==="__custom__")return $(customId).value.replace(/^\s+|\s+$/g,"");
+  return v;
+}
+function toggleDiseaseCustom(selectId,customId){
+  $(customId).style.display=$(selectId).value==="__custom__"?"block":"none";
+}
+
 function fillTimes(){
   var ds=$("bd").value,du=Number($("bdu").value),old=$("bt").value,s=$("bt");s.innerHTML="";
   var i,t,m,l,op;for(i=0;i<times.length;i++){t=times[i];m=tm(t);l=lane(ds,m,du,null);if(valid(m,du)&&l>=0){op=document.createElement("option");op.value=t;op.textContent=t;s.appendChild(op);}}
@@ -376,13 +539,15 @@ function fillTimes(){
 }
 function openBooking(ds,t){
   fillPatientSelect();$("bd").value=ds||currentDay;$("bdu").value="90";fillTimes();
+  if($("bp").value!=="__new__")fillDiseaseSelect("bdiseaseSelect","bdiseaseCustom",$("bp").value,"");
+  else fillDiseaseSelect("bdiseaseSelect","bdiseaseCustom",0,"");
   if(t){var i;for(i=0;i<$("bt").options.length;i++)if($("bt").options[i].value===t){$("bt").value=t;break;}}
   $("bookingDialog").showModal();
 }
 function openPatient(id){
   var p=id?findPatient(id):null;
   $("pid").value=p?String(p.id):"";
-  $("pname").value=p?p.name:"";$("phone4").value=p&&p.phone4?p.phone4:"";$("plong").value=p&&p.longNote?p.longNote:"";
+  $("pname").value=p?p.name:"";$("phone4").value=p&&p.phone4?p.phone4:"";$("pdiseases").value=p&&p.diseases?p.diseases.join("\n"):"";$("plong").value=p&&p.longNote?p.longNote:"";
   $("patientTitle").textContent=p?"患者档案":"新增患者";
   $("deletePatientBtn").style.display=p?"inline-block":"none";
   var h=$("history");h.innerHTML="";
@@ -394,11 +559,11 @@ function openPatient(id){
     for(var i=0;i<arr.length;i++){
       (function(a){
         var x=document.createElement("div");x.className="hist";
-        x.innerHTML="<b>"+esc(a.date)+" · "+ft(a.start)+"–"+ft(a.end)+" · "+esc(a.disease)+"</b>"+
+        x.innerHTML="<b>"+esc(a.date)+" · "+ft(a.start)+"–"+ft(a.end)+(a.disease?" · "+esc(a.disease):"")+"</b>"+
           (a.note?"<div>"+esc(a.note)+"</div>":"")+
           '<div><button type="button" class="linkbtn rebook">再次预约</button></div>';
         x.querySelector(".rebook").addEventListener("click",function(){
-          $("patientDialog").close();openBooking(currentDay,"");$("bp").value=String(p.id);$("bdisease").value=a.disease;$("bdu").value=String(a.end-a.start);fillTimes();
+          $("patientDialog").close();openBooking(currentDay,"");$("bp").value=String(p.id);toggleBookingNewPatient();fillDiseaseSelect("bdiseaseSelect","bdiseaseCustom",p.id,a.disease||"");$("bdu").value=String(a.end-a.start);fillTimes();
         });h.appendChild(x);
       })(arr[i]);
     }
@@ -452,7 +617,7 @@ function openAppointment(id){
   fillAppointmentPatientSelect(a.patientId);
   $("apDate").value=a.date;
   $("apDur").value=String(a.end-a.start);
-  $("apDisease").value=a.disease;
+  fillDiseaseSelect("apDiseaseSelect","apDiseaseCustom",a.patientId,a.disease||"");
   $("apNote").value=a.note||"";
   $("apTime").innerHTML="";
   var i,t,m,op,target=ft(a.start);
@@ -466,6 +631,101 @@ function openAppointment(id){
   $("appointmentDialog").showModal();
 }
 
+function addTrash(type,item,extra){
+  db.trash.push({id:newid(),type:type,item:item,extra:extra||null,deletedAt:Date.now()});
+}
+function renderTrash(){
+  purgeTrash();
+  var box=$("trashList");box.innerHTML="";
+  if(!db.trash.length){box.innerHTML='<div class="empty">最近 30 天没有删除记录。</div>';return;}
+  var arr=db.trash.slice().sort(function(a,b){return b.deletedAt-a.deletedAt;}),i,x,row,title;
+  for(i=0;i<arr.length;i++){
+    x=arr[i];
+    if(x.type==="appointment"){
+      var p=findPatient(x.item.patientId);
+      title="预约 · "+(p?p.name:"患者")+" · "+x.item.date+" "+ft(x.item.start);
+    }else{
+      title="患者 · "+x.item.name;
+    }
+    row=document.createElement("div");row.className="hist";
+    row.innerHTML="<b>"+esc(title)+"</b><div>"+new Date(x.deletedAt).toLocaleString()+"</div><div><button class='linkbtn restoreBtn' type='button'>恢复</button><button class='linkbtn purgeBtn' type='button' style='color:var(--danger)'>永久删除</button></div>";
+    (function(tid){
+      row.querySelector(".restoreBtn").addEventListener("click",function(){restoreTrash(tid);});
+      row.querySelector(".purgeBtn").addEventListener("click",function(){purgeTrashItem(tid);});
+    })(x.id);
+    box.appendChild(row);
+  }
+}
+function restoreTrash(tid){
+  var i,x=null;
+  for(i=0;i<db.trash.length;i++)if(db.trash[i].id===tid){x=db.trash[i];break;}
+  if(!x)return;
+  if(x.type==="appointment"){
+    if(!findPatient(x.item.patientId)){alert("对应患者已不存在，无法恢复该预约。");return;}
+    if(findApp(x.item.id)){alert("这条预约已经存在，无需重复恢复。");return;}
+    db.appointments.push(x.item);
+  }else if(x.type==="patient"){
+    if(findPatient(x.item.id)){alert("该患者已经存在，无需重复恢复。");return;}
+    db.patients.push(x.item);
+    if(x.extra&&x.extra.appointments){
+      for(i=0;i<x.extra.appointments.length;i++){
+        if(!findApp(x.extra.appointments[i].id))db.appointments.push(x.extra.appointments[i]);
+      }
+    }
+  }
+  db.trash=db.trash.filter(function(t){return t.id!==tid;});
+  save(function(){renderAll();renderTrash();renderDataSummary();});
+}
+function purgeTrashItem(tid){
+  if(!confirm("永久删除后无法恢复，确定继续吗？"))return;
+  db.trash=db.trash.filter(function(t){return t.id!==tid;});
+  save(function(){renderTrash();renderDataSummary();});
+}
+function renderDataSummary(){
+  purgeTrash();
+  var b=db.meta&&db.meta.lastBackup?new Date(db.meta.lastBackup).toLocaleString():"从未备份";
+  $("dataSummary").innerHTML="存储方式："+esc(storageMode)+"<br>患者："+db.patients.length+" 位<br>预约："+db.appointments.length+" 条<br>最近删除："+db.trash.length+" 条<br>最近备份："+esc(b);
+}
+function exportBackup(){
+  db.meta=db.meta||{};
+  db.meta.lastBackup=Date.now();
+  save(function(){
+    var blob=new Blob([JSON.stringify({version:"2.4",exportedAt:new Date().toISOString(),data:db},null,2)],{type:"application/json"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="诊序备份_"+iso(new Date())+".json";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+    renderDataSummary();
+  });
+}
+function importBackupFile(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var obj=JSON.parse(r.result),incoming=obj.data||obj;
+      if(!incoming||!incoming.patients||!incoming.appointments)throw new Error("格式错误");
+      var mode=$("importMode").value;
+      if(mode==="merge"){
+        var pids={},aids={},i;
+        for(i=0;i<db.patients.length;i++)pids[db.patients[i].id]=1;
+        for(i=0;i<incoming.patients.length;i++)if(!pids[incoming.patients[i].id])db.patients.push(incoming.patients[i]);
+        for(i=0;i<db.appointments.length;i++)aids[db.appointments[i].id]=1;
+        for(i=0;i<incoming.appointments.length;i++)if(!aids[incoming.appointments[i].id])db.appointments.push(incoming.appointments[i]);
+        if(incoming.trash)db.trash=db.trash.concat(incoming.trash);
+      }else{
+        if(!confirm("覆盖会替换当前患者、预约和最近删除数据。建议先导出当前备份。确定覆盖吗？"))return;
+        db.patients=incoming.patients||[];
+        db.appointments=incoming.appointments||[];
+        db.trash=incoming.trash||[];
+        db.meta=incoming.meta||{lastBackup:null};
+      }
+      save(function(){renderAll();renderDataSummary();alert("备份已导入。");});
+    }catch(e){alert("备份文件无法识别。");}
+  };
+  r.readAsText(file);
+}
+
 function renderAll(){renderDay();renderWeek();renderPatients();}
 
 var navs=document.querySelectorAll(".nav");
@@ -477,9 +737,23 @@ $("nextWeek").addEventListener("click",function(){weekAnchor=plus(weekAnchor,7);
 $("addBtn").addEventListener("click",function(){openBooking(currentDay,"");});
 $("newPatientBtn").addEventListener("click",function(){openPatient(null);});
 $("search").addEventListener("input",renderPatients);
+$("exportBtn").addEventListener("click",exportBackup);
+$("importInput").addEventListener("change",function(){if(this.files&&this.files[0])importBackupFile(this.files[0]);this.value="";});
+$("trashBtn").addEventListener("click",function(){renderTrash();$("trashDialog").showModal();});
+$("trashClose").addEventListener("click",function(){$("trashDialog").close();});
 $("bd").addEventListener("change",fillTimes);
 $("bdu").addEventListener("change",fillTimes);
-$("bp").addEventListener("change",toggleBookingNewPatient);
+$("bp").addEventListener("change",function(){
+  toggleBookingNewPatient();
+  if(this.value==="__new__")fillDiseaseSelect("bdiseaseSelect","bdiseaseCustom",0,"");
+  else fillDiseaseSelect("bdiseaseSelect","bdiseaseCustom",this.value,"");
+});
+$("bdiseaseSelect").addEventListener("change",function(){toggleDiseaseCustom("bdiseaseSelect","bdiseaseCustom");});
+$("apDiseaseSelect").addEventListener("change",function(){toggleDiseaseCustom("apDiseaseSelect","apDiseaseCustom");});
+$("apPatient").addEventListener("change",function(){
+  var current=selectedDisease("apDiseaseSelect","apDiseaseCustom");
+  fillDiseaseSelect("apDiseaseSelect","apDiseaseCustom",this.value,current);
+});
 $("apDate").addEventListener("change",fillAppointmentTimes);
 $("apDur").addEventListener("change",fillAppointmentTimes);
 $("bookingCancel").addEventListener("click",function(){$("bookingDialog").close();});
@@ -487,57 +761,71 @@ $("patientCancel").addEventListener("click",function(){$("patientDialog").close(
 $("appointmentCancel").addEventListener("click",function(){$("appointmentDialog").close();});
 $("deleteAppointmentBtn").addEventListener("click",function(){
   var id=Number($("aid").value);if(!id)return;
-  if(confirm("确定删除这条预约吗？")){
+  if(confirm("删除后会进入“最近删除”，30 天内可恢复。确定删除吗？")){
+    var a=findApp(id);if(a)addTrash("appointment",JSON.parse(JSON.stringify(a)));
     db.appointments=db.appointments.filter(function(a){return a.id!==id;});
-    save();$("appointmentDialog").close();renderAll();
+    save(function(){$("appointmentDialog").close();renderAll();});
   }
 });
 $("deletePatientBtn").addEventListener("click",function(){
   var id=Number($("pid").value);if(!id)return;
-  var count=db.appointments.filter(function(a){return a.patientId===id;}).length;
-  var msg=count?"该患者有 "+count+" 条治疗记录。删除患者会同时删除这些预约记录，确定继续吗？":"确定删除该患者吗？";
+  var linked=db.appointments.filter(function(a){return a.patientId===id;});
+  var count=linked.length;
+  var msg=count?"该患者有 "+count+" 条治疗记录。删除后会进入“最近删除”，30 天内可恢复。确定继续吗？":"删除后会进入“最近删除”，30 天内可恢复。确定删除吗？";
   if(confirm(msg)){
+    var p=findPatient(id);
+    if(p)addTrash("patient",JSON.parse(JSON.stringify(p)),{appointments:JSON.parse(JSON.stringify(linked))});
     db.patients=db.patients.filter(function(p){return p.id!==id;});
     db.appointments=db.appointments.filter(function(a){return a.patientId!==id;});
-    save();$("patientDialog").close();renderAll();
+    save(function(){$("patientDialog").close();renderAll();});
   }
 });
 
 $("patientForm").addEventListener("submit",function(e){
   e.preventDefault();
   var id=Number($("pid").value),name=$("pname").value.replace(/^\s+|\s+$/g,""),phone=$("phone4").value.replace(/\s/g,""),note=$("plong").value.replace(/^\s+|\s+$/g,"");
+  var diseaseLines=$("pdiseases").value.split(/\n+/),diseases=[],di,dv;
+  for(di=0;di<diseaseLines.length;di++){dv=diseaseLines[di].replace(/^\s+|\s+$/g,"");if(dv&&diseases.indexOf(dv)<0)diseases.push(dv);}
   if(!name)return;
   if(phone&&!/^\d{1,4}$/.test(phone)){alert("手机号后四位请只填写数字");return;}
   var p=id?findPatient(id):null;
-  if(p){p.name=name;p.phone4=phone;p.longNote=note;}
-  else db.patients.push({id:newid(),name:name,phone4:phone,longNote:note});
+  if(p){p.name=name;p.phone4=phone;p.longNote=note;p.diseases=diseases;}
+  else db.patients.push({id:newid(),name:name,phone4:phone,longNote:note,diseases:diseases});
   save();$("patientDialog").close();renderAll();
 });
 
 $("bookingForm").addEventListener("submit",function(e){
   e.preventDefault();
-  var raw=$("bp").value,pid=0;
+  var raw=$("bp").value,pid=0,newPatient=null;
+  var ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value);
+  var disease=selectedDisease("bdiseaseSelect","bdiseaseCustom"),note=$("bnote").value.replace(/^\s+|\s+$/g,"");
+  if(!ds||!t){alert("请选择可用的日期和时间。");return;}
+  if(!validISODate(ds)){alert("日期格式异常，请重新选择日期。");return;}
+
   if(raw==="__new__"){
     var nn=$("bpNewName").value.replace(/^\s+|\s+$/g,"");
     var np=$("bpNewPhone4").value.replace(/\s/g,"");
     var nl=$("bpNewLong").value.replace(/^\s+|\s+$/g,"");
+    var ndLines=$("bpNewDiseases").value.split(/\n+/),nd=[],ndi,ndv;
+    for(ndi=0;ndi<ndLines.length;ndi++){ndv=ndLines[ndi].replace(/^\s+|\s+$/g,"");if(ndv&&nd.indexOf(ndv)<0)nd.push(ndv);}
     if(!nn){alert("请填写新患者姓名");return;}
     if(np&&!/^\d{1,4}$/.test(np)){alert("手机号后四位请只填写数字");return;}
     pid=newid();
-    db.patients.push({id:pid,name:nn,phone4:np,longNote:nl});
+    newPatient={id:pid,name:nn,phone4:np,longNote:nl,diseases:nd};
   }else{
     pid=Number(raw);
+    if(!findPatient(pid)){alert("患者信息不存在，请重新选择。");return;}
   }
-  var ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value);
-  var disease=$("bdisease").value.replace(/^\s+|\s+$/g,""),note=$("bnote").value.replace(/^\s+|\s+$/g,"");
-  if(!pid||!ds||!t||!disease)return;
-  var s=tm(t),l=lane(ds,s,du,null);
-  if(l<0||!valid(s,du)){alert("该时间段已经无法预约");return;}
-  db.appointments.push({id:newid(),patientId:pid,date:ds,start:s,end:s+du,lane:l,disease:disease,note:note});
-  save();
-  $("bdisease").value="";$("bnote").value="";
-  $("bpNewName").value="";$("bpNewPhone4").value="";$("bpNewLong").value="";
-  $("bookingDialog").close();renderAll();
+
+  var st=tm(t),ln=lane(ds,st,du,null);
+  if(ln<0||!valid(st,du)){alert("该时间段已经无法预约，请重新选择。");return;}
+  if(newPatient)db.patients.push(newPatient);
+  db.appointments.push({id:newid(),patientId:pid,date:ds,start:st,end:st+du,lane:ln,disease:disease,note:note});
+  save(function(){
+    $("bdiseaseSelect").value="";$("bdiseaseCustom").value="";$("bdiseaseCustom").style.display="none";$("bnote").value="";
+    $("bpNewName").value="";$("bpNewPhone4").value="";$("bpNewDiseases").value="";$("bpNewLong").value="";
+    $("bookingDialog").close();renderAll();
+  });
 });
 
 
@@ -545,8 +833,9 @@ $("appointmentForm").addEventListener("submit",function(e){
   e.preventDefault();
   var id=Number($("aid").value),a=findApp(id);if(!a)return;
   var pid=Number($("apPatient").value),ds=$("apDate").value,t=$("apTime").value,du=Number($("apDur").value);
-  var disease=$("apDisease").value.replace(/^\s+|\s+$/g,""),note=$("apNote").value.replace(/^\s+|\s+$/g,"");
-  if(!pid||!ds||!t||!disease)return;
+  var disease=selectedDisease("apDiseaseSelect","apDiseaseCustom"),note=$("apNote").value.replace(/^\s+|\s+$/g,"");
+  if(!pid||!ds||!t)return;
+  if(!validISODate(ds)){alert("日期格式异常，请重新选择日期。");return;}
   var s=tm(t),l=lane(ds,s,du,id);
   if(l<0||!valid(s,du)){alert("该时间段无法安排，请选择其他时间");return;}
   a.patientId=pid;a.date=ds;a.start=s;a.end=s+du;a.lane=l;a.disease=disease;a.note=note;
@@ -554,7 +843,7 @@ $("appointmentForm").addEventListener("submit",function(e){
 });
 
 window.onerror=function(){try{$("notice").style.display="block";}catch(e){}};
-renderAll();
+openDB(function(){renderAll();renderDataSummary();});
 })();
 </script>
 </body>
