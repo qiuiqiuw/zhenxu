@@ -1,64 +1,444 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff"><title>诊序</title>
-<link rel="manifest" href="./manifest.json"><link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>诊序</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <style>
-:root{--bg:#f7f8f8;--card:#fff;--line:#e6e9e8;--text:#182321;--muted:#78827f;--accent:#0f766e;--accentSoft:#e8f5f2;--danger:#b42318}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:18px 18px 88px}.top{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.brand{display:flex;align-items:center;gap:9px}.brand img{width:34px;height:34px;border-radius:9px}.brand h1{font-size:22px;margin:0}.sub{font-size:11px;color:var(--muted)}
-.btn{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 12px;color:var(--text)}.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
-.page{display:none}.page.active{display:block}.dateNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.dateTitle{font-weight:750;text-align:center}.dateTitle small{display:block;font-weight:400;color:var(--muted);margin-top:2px}
-.schedule{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.head,.row{display:grid;grid-template-columns:62px 1fr 1fr}.head{background:#fafbfb;border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.head>div,.row>div{padding:9px}.head>div+div,.row>div+div{border-left:1px solid var(--line)}.row{min-height:60px;border-bottom:1px solid var(--line)}.time{font-size:11px;color:var(--muted)}.cell{padding:4px!important;min-width:0}.free{width:100%;height:50px;border:1px dashed transparent;border-radius:8px;background:transparent;color:#a4adaa;font-size:10px}.free:hover{border-color:var(--line);color:var(--accent)}
-.appt{width:100%;height:50px;border:0;border-radius:8px;text-align:left;padding:6px 7px;color:var(--text);touch-action:none;min-width:0}.appt b,.appt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appt b{font-size:12px}.appt span{font-size:9px;color:#65716e;margin-top:2px}.appt.dragging{opacity:.42;outline:2px solid var(--accent)}.target{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accentSoft)}.lunch{padding:8px 10px;background:#fafbfb;color:var(--muted);font-size:10px;border-bottom:1px solid var(--line)}
-.weekbox{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}.weekgrid{display:grid;grid-template-columns:56px repeat(7,minmax(120px,1fr));min-width:900px}.wh{padding:9px 4px;text-align:center;background:#fafbfb;border-bottom:1px solid var(--line);font-size:10px;color:var(--muted)}.wc{min-height:54px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.patientsTop{display:flex;gap:8px;margin-bottom:12px}.patientsTop input{flex:1}.input,select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px;outline:none}.input{height:42px}.input:focus,select:focus,textarea:focus{border-color:var(--accent)}.patientList{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.patientRow{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}.patientRow:last-child{border:0}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700}.grow{flex:1;min-width:0}.grow b{font-size:13px}.grow div{font-size:10px;color:var(--muted);margin-top:3px}.linkbtn{border:0;background:transparent;color:var(--accent);padding:8px}
-.bottom{position:fixed;z-index:20;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}.bottomInner{width:min(600px,100%);display:grid;grid-template-columns:repeat(3,1fr)}.nav{height:62px;border:0;background:transparent;color:var(--muted);font-size:11px}.nav strong{display:block;font-size:18px;line-height:20px;font-weight:500}.nav.active{color:var(--accent);font-weight:700}
-dialog{border:0;border-radius:15px;padding:0;width:min(92vw,440px);max-height:88vh;overflow:auto}dialog::backdrop{background:#0005}.modal{padding:17px}.title{font-weight:750;margin-bottom:12px}.field{margin-bottom:10px}.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.history{margin-top:12px;border-top:1px solid var(--line)}.hist{padding:10px 0;border-bottom:1px solid var(--line)}.hist b{font-size:11px}.hist div{font-size:10px;color:var(--muted);margin-top:3px}.empty{padding:18px;text-align:center;color:var(--muted);font-size:11px}
-@media(min-width:850px){.bottom{position:sticky;bottom:0;margin-top:16px;border:1px solid var(--line);border-radius:14px}.app{padding-bottom:20px}.nav{height:52px}.nav strong{display:inline;margin-right:6px;font-size:14px}.schedule{max-width:850px;margin:auto}.dateNav{max-width:850px;margin:12px auto}}
-</style></head>
-<body><div class="app">
-<div class="top"><div class="brand"><img src="./icon-192.png"><div><h1>诊序</h1><div class="sub">清晰安排每一次治疗</div></div></div><button class="btn primary" id="addBtn">＋ 预约</button></div>
+:root{
+  --bg:#f6f8f7;--card:#fff;--line:#e5e9e8;--text:#182321;--muted:#7b8582;
+  --accent:#0f766e;--accent-soft:#eaf5f3;--danger:#b42318;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:1180px;margin:0 auto;padding:16px 14px 88px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand h1{margin:0;font-size:22px;line-height:1.1}
+.brand .sub{font-size:10px;color:var(--muted);margin-top:3px}
+.btn{height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);padding:0 12px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.page{display:none}
+.page.active{display:block}
+.datebar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.dateTitle{text-align:center;font-weight:700}
+.dateTitle small{display:block;color:var(--muted);font-weight:400;font-size:10px;margin-top:2px}
+.schedule{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shead,.srow{display:grid;grid-template-columns:58px 1fr 1fr}
+.shead{background:#fafbfb;border-bottom:1px solid var(--line);font-size:10px;color:var(--muted)}
+.shead>div,.srow>div{padding:8px}
+.shead>div+div,.srow>div+div{border-left:1px solid var(--line)}
+.srow{min-height:58px;border-bottom:1px solid var(--line)}
+.time{font-size:10px;color:var(--muted)}
+.cell{padding:4px!important;min-width:0}
+.free{width:100%;height:48px;border:1px dashed transparent;border-radius:8px;background:transparent;color:#a9b0ae;font-size:10px}
+.free:active{background:#f5f7f7}
+.appt{width:100%;height:48px;border:0;border-radius:8px;text-align:left;padding:6px 7px;color:var(--text);min-width:0}
+.appt b,.appt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appt b{font-size:12px}
+.appt span{font-size:9px;color:#687370;margin-top:2px}
+.appt.dragging{opacity:.42;outline:2px solid var(--accent)}
+.target{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent-soft)}
+.lunch{padding:8px 10px;background:#fafbfb;color:var(--muted);font-size:10px;border-bottom:1px solid var(--line)}
+.weekbox{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.weekgrid{display:grid;grid-template-columns:54px repeat(7,minmax(118px,1fr));min-width:880px}
+.wh{padding:8px 3px;text-align:center;background:#fafbfb;border-bottom:1px solid var(--line);font-size:10px;color:var(--muted)}
+.wh.today{color:var(--accent);font-weight:700}
+.wtime{padding:8px 5px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--line)}
+.wcell{min-height:53px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:3px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.patientTools{display:flex;gap:8px;margin-bottom:10px}
+.input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:10px;outline:none}
+.input{height:42px}
+.patientTools .input{flex:1}
+.patientList{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.patientRow{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid var(--line)}
+.patientRow:last-child{border-bottom:0}
+.avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.grow{flex:1;min-width:0}
+.grow b{font-size:13px}
+.grow div{font-size:10px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkbtn{border:0;background:transparent;color:var(--accent);padding:8px}
+.empty{padding:18px;text-align:center;color:var(--muted);font-size:11px}
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bottomInner{max-width:600px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.nav{height:62px;border:0;background:transparent;color:var(--muted);font-size:11px}
+.nav strong{display:block;font-size:17px;font-weight:500;line-height:20px}
+.nav.active{color:var(--accent);font-weight:700}
+dialog{border:0;border-radius:15px;padding:0;width:min(92vw,440px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.34)}
+.modal{padding:17px;background:#fff}
+.mtitle{font-weight:750;margin-bottom:12px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:10px;color:var(--muted);margin-bottom:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.history{margin-top:12px;border-top:1px solid var(--line)}
+.hist{padding:10px 0;border-bottom:1px solid var(--line)}
+.hist b{font-size:11px}
+.hist div{font-size:10px;color:var(--muted);margin-top:3px}
+.notice{display:none;background:#fff3cd;color:#664d03;padding:9px 12px;border:1px solid #ffe69c;border-radius:10px;margin-bottom:10px;font-size:11px}
+@media(min-width:850px){
+  .app{padding-bottom:18px}
+  .bottom{position:sticky;margin-top:14px;border:1px solid var(--line);border-radius:14px}
+  .nav{height:50px}
+  .nav strong{display:inline;font-size:14px;margin-right:6px}
+  .schedule,.datebar.daybar{max-width:850px;margin-left:auto;margin-right:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="notice" class="notice">页面交互出现异常，请刷新后重试。</div>
+  <div class="top">
+    <div class="brand">
+      <img src="./icon-192.png" alt="">
+      <div><h1>诊序</h1><div class="sub">治疗排班 · 患者历史</div></div>
+    </div>
+    <button class="btn primary" id="addBtn">＋ 预约</button>
+  </div>
 
-<section id="today" class="page active"><div class="dateNav"><button class="btn" id="prevDay">‹</button><div class="dateTitle" id="dayTitle"></div><button class="btn" id="nextDay">›</button></div><div id="daySchedule" class="schedule"></div></section>
-<section id="week" class="page"><div class="dateNav"><button class="btn" id="prevWeek">‹</button><div class="dateTitle" id="weekTitle"></div><button class="btn" id="nextWeek">›</button></div><div class="weekbox"><div id="weekGrid" class="weekgrid"></div></div></section>
-<section id="patients" class="page"><div class="patientsTop"><input id="search" class="input" placeholder="搜索患者姓名 / 手机后四位"><button class="btn" id="newPatient">＋ 患者</button></div><div id="patientList" class="patientList"></div></section>
+  <section id="todayPage" class="page active">
+    <div class="datebar daybar">
+      <button class="btn" id="prevDay">‹</button>
+      <div class="dateTitle" id="dayTitle"></div>
+      <button class="btn" id="nextDay">›</button>
+    </div>
+    <div id="daySchedule" class="schedule"></div>
+  </section>
 
-<nav class="bottom"><div class="bottomInner"><button class="nav active" data-page="today"><strong>◷</strong>今天</button><button class="nav" data-page="week"><strong>▦</strong>周</button><button class="nav" data-page="patients"><strong>♙</strong>患者</button></div></nav>
+  <section id="weekPage" class="page">
+    <div class="datebar">
+      <button class="btn" id="prevWeek">‹</button>
+      <div class="dateTitle" id="weekTitle"></div>
+      <button class="btn" id="nextWeek">›</button>
+    </div>
+    <div class="weekbox"><div id="weekGrid" class="weekgrid"></div></div>
+  </section>
+
+  <section id="patientsPage" class="page">
+    <div class="patientTools">
+      <input id="search" class="input" placeholder="搜索姓名 / 手机后四位">
+      <button class="btn" id="newPatientBtn">＋ 患者</button>
+    </div>
+    <div id="patientList" class="patientList"></div>
+  </section>
+
+  <nav class="bottom">
+    <div class="bottomInner">
+      <button class="nav active" data-page="todayPage"><strong>◷</strong>今天</button>
+      <button class="nav" data-page="weekPage"><strong>▦</strong>周</button>
+      <button class="nav" data-page="patientsPage"><strong>♙</strong>患者</button>
+    </div>
+  </nav>
 </div>
 
-<dialog id="bookingDlg"><div class="modal"><div class="title">新增预约</div><form id="bookingForm">
-<div class="field"><label>患者</label><select id="bp"></select></div><div class="two"><div class="field"><label>日期</label><input id="bd" type="date" class="input"></div><div class="field"><label>开始时间</label><select id="bt"></select></div></div>
-<div class="two"><div class="field"><label>治疗时长</label><select id="bdu"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90" selected>90 分钟</option></select></div><div class="field"><label>疾病名称</label><input id="bdisease" class="input" required placeholder="如：颈椎病"></div></div>
-<div class="field"><label>本次治疗备注（选填）</label><textarea id="bnote" rows="2" placeholder="仅属于本次治疗"></textarea></div>
-<div class="actions"><button type="button" class="btn close">取消</button><button class="btn primary">保存预约</button></div></form></div></dialog>
+<dialog id="bookingDialog"><div class="modal">
+  <div class="mtitle">新增预约</div>
+  <form id="bookingForm">
+    <div class="field"><label>患者</label><select id="bp"></select></div>
+    <div class="two">
+      <div class="field"><label>日期</label><input id="bd" class="input" type="date"></div>
+      <div class="field"><label>开始时间</label><select id="bt"></select></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>治疗时长</label>
+        <select id="bdu"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90" selected>90 分钟</option></select>
+      </div>
+      <div class="field"><label>疾病名称</label><input id="bdisease" class="input" required placeholder="如：颈椎病"></div>
+    </div>
+    <div class="field"><label>本次治疗备注（选填）</label><textarea id="bnote" rows="2"></textarea></div>
+    <div class="actions"><button class="btn" type="button" id="bookingCancel">取消</button><button class="btn primary" type="submit">保存预约</button></div>
+  </form>
+</div></dialog>
 
-<dialog id="patientDlg"><div class="modal"><div class="title" id="ptitle">患者档案</div><form id="patientForm"><input id="pid" type="hidden">
-<div class="field"><label>姓名 *</label><input id="pname" class="input" required></div><div class="field"><label>手机号后四位（选填）</label><input id="phone4" class="input" maxlength="4" inputmode="numeric" pattern="[0-9]{0,4}"></div>
-<div class="field"><label>长期备注（选填）</label><textarea id="plong" rows="3" placeholder="例如：周三下午方便、怕针等"></textarea></div>
-<div class="actions"><button type="button" class="btn close">取消</button><button class="btn primary">保存</button></div></form><div id="history" class="history"></div></div></dialog>
+<dialog id="patientDialog"><div class="modal">
+  <div class="mtitle" id="patientTitle">患者档案</div>
+  <form id="patientForm">
+    <input id="pid" type="hidden">
+    <div class="field"><label>姓名 *</label><input id="pname" class="input" required></div>
+    <div class="field"><label>手机号后四位（选填）</label><input id="phone4" class="input" maxlength="4" inputmode="numeric"></div>
+    <div class="field"><label>长期备注（选填）</label><textarea id="plong" rows="3"></textarea></div>
+    <div class="actions"><button class="btn" type="button" id="patientCancel">取消</button><button class="btn primary" type="submit">保存</button></div>
+  </form>
+  <div id="history" class="history"></div>
+</div></dialog>
 
 <script>
-(()=>{const KEY="zhenxuV2Fresh",times=["08:00","08:30","09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"],wins=[[480,690],[810,1020]],colors=["#edf5ff","#eef8f1","#f6f0fb","#fff4e9","#fceff2","#edf7f7"];
-let db=JSON.parse(localStorage.getItem(KEY)||'{"patients":[],"appointments":[]}'),day=today(),weekStart=mon(new Date()),drag=null;
-const $=x=>document.getElementById(x),pad=n=>String(n).padStart(2,"0");function today(){let d=new Date();return iso(d)}function iso(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}function date(s){let[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}function plus(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}function mon(d){let x=new Date(d),q=(x.getDay()+6)%7;x.setDate(x.getDate()-q);return x}function tm(t){let[h,m]=t.split(":").map(Number);return h*60+m}function ft(m){return `${pad(Math.floor(m/60))}:${pad(m%60)}`}function save(){localStorage.setItem(KEY,JSON.stringify(db))}function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function valid(s,d){return wins.some(([a,b])=>s>=a&&s+d<=b)}function ov(a,b,c,d){return a<d&&c<b}function apps(ds){return db.appointments.filter(a=>a.date===ds)}function lane(ds,s,d,ignore=null){for(let l=0;l<2;l++)if(!apps(ds).some(a=>a.id!==ignore&&a.lane===l&&ov(s,s+d,a.start,a.end)))return l;return-1}function patient(id){return db.patients.find(p=>p.id===id)}function color(id){let i=db.patients.findIndex(p=>p.id===id);return colors[(i<0?0:i)%colors.length]}function newid(){return Date.now()+Math.floor(Math.random()*999)}
-function slotButton(a,cont=false){let p=patient(a.patientId),b=document.createElement("button");b.className="appt";b.style.background=color(a.patientId);b.innerHTML=cont?`<span>↳ ${esc(p?.name)}</span>`:`<b>${esc(p?.name)}</b><span>${esc(a.disease)} · ${ft(a.start)}–${ft(a.end)}</span>`;if(!cont){setupDrag(b,a);b.onclick=e=>{if(b.dataset.moved==="1"){b.dataset.moved="0";return}openPatient(a.patientId)}}return b}
-function renderDay(){let d=date(day),wd=["日","一","二","三","四","五","六"][d.getDay()];$("dayTitle").innerHTML=`${d.getMonth()+1}月${d.getDate()}日 周${wd}<small>${day===today()?"今天":"日视图"}</small>`;let box=$("daySchedule");box.innerHTML='<div class="head"><div>时间</div><div>诊位 A</div><div>诊位 B</div></div>';times.forEach(t=>{if(t==="13:30"){let l=document.createElement("div");l.className="lunch";l.textContent="午休 · 11:30–13:30";box.appendChild(l)}let r=document.createElement("div");r.className="row";r.innerHTML=`<div class="time">${t}</div>`;for(let ln=0;ln<2;ln++){let c=document.createElement("div");c.className="cell";c.dataset.date=day;c.dataset.time=t;let a=apps(day).find(x=>x.lane===ln&&ov(tm(t),tm(t)+30,x.start,x.end));if(a)c.appendChild(slotButton(a,a.start!==tm(t)));else{let f=document.createElement("button");f.className="free";f.textContent="可约";f.onclick=()=>openBooking(day,t);c.appendChild(f)}dropCell(c);r.appendChild(c)}box.appendChild(r)})}
-function renderWeek(){let end=plus(weekStart,6);$("weekTitle").innerHTML=`${weekStart.getMonth()+1}月${weekStart.getDate()}日 — ${end.getMonth()+1}月${end.getDate()}日<small>长按患者后可跨日拖动</small>`;let g=$("weekGrid");g.innerHTML='<div class="wh"></div>';let ds=[];for(let i=0;i<7;i++){let d=plus(weekStart,i);ds.push(iso(d));g.innerHTML+=`<div class="wh">周${["一","二","三","四","五","六","日"][i]}<br>${d.getMonth()+1}/${d.getDate()}</div>`}times.forEach(t=>{g.innerHTML+=`<div class="time">${t}</div>`;ds.forEach(x=>{let c=document.createElement("div");c.className="wc";c.dataset.date=x;c.dataset.time=t;for(let ln=0;ln<2;ln++){let a=apps(x).find(q=>q.lane===ln&&ov(tm(t),tm(t)+30,q.start,q.end));if(a)c.appendChild(slotButton(a,a.start!==tm(t)));else{let f=document.createElement("button");f.className="free";f.textContent="·";f.onclick=()=>openBooking(x,t);c.appendChild(f)}}dropCell(c);g.appendChild(c)})})}
-function setupDrag(el,a){el.draggable=true;el.addEventListener("dragstart",e=>{drag=a.id;el.classList.add("dragging");e.dataTransfer.setData("text/plain",a.id)});el.addEventListener("dragend",()=>{drag=null;el.classList.remove("dragging")});let timer,active=false,sx=0,sy=0;el.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;sx=e.clientX;sy=e.clientY;timer=setTimeout(()=>{active=true;drag=a.id;el.dataset.moved="1";el.classList.add("dragging");try{el.setPointerCapture(e.pointerId)}catch{};if(navigator.vibrate)navigator.vibrate(18)},450)});el.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")return;if(!active){if(Math.hypot(e.clientX-sx,e.clientY-sy)>12)clearTimeout(timer);return}e.preventDefault();document.querySelectorAll(".target").forEach(x=>x.classList.remove("target"));let c=document.elementFromPoint(e.clientX,e.clientY)?.closest(".cell,.wc");if(c&&canMove(a,c.dataset.date,c.dataset.time))c.classList.add("target")});el.addEventListener("pointerup",e=>{clearTimeout(timer);if(!active)return;e.preventDefault();let c=document.elementFromPoint(e.clientX,e.clientY)?.closest(".cell,.wc");if(c&&canMove(a,c.dataset.date,c.dataset.time))move(a,c.dataset.date,c.dataset.time);active=false;drag=null;document.querySelectorAll(".target").forEach(x=>x.classList.remove("target"));el.classList.remove("dragging");setTimeout(()=>el.dataset.moved="0",250)});el.addEventListener("pointercancel",()=>{clearTimeout(timer);active=false;drag=null;el.classList.remove("dragging")})}
-function canMove(a,ds,t){let du=a.end-a.start,s=tm(t);return valid(s,du)&&lane(ds,s,du,a.id)>=0}function move(a,ds,t){let s=tm(t),du=a.end-a.start,l=lane(ds,s,du,a.id);if(l>=0&&valid(s,du)){a.date=ds;a.start=s;a.end=s+du;a.lane=l;save();renderAll()}}
-function dropCell(c){c.addEventListener("dragover",e=>{let a=db.appointments.find(x=>x.id===drag);if(a&&canMove(a,c.dataset.date,c.dataset.time)){e.preventDefault();c.classList.add("target")}});c.addEventListener("dragleave",()=>c.classList.remove("target"));c.addEventListener("drop",e=>{e.preventDefault();c.classList.remove("target");let a=db.appointments.find(x=>x.id===drag);if(a&&canMove(a,c.dataset.date,c.dataset.time))move(a,c.dataset.date,c.dataset.time)})}
-function renderPatients(){let q=$("search").value.trim().toLowerCase(),arr=db.patients.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.phone4||"").includes(q)),b=$("patientList");b.innerHTML=arr.length?"":'<div class="empty">还没有患者档案。新增预约前先建立患者即可。</div>';arr.forEach(p=>{let n=db.appointments.filter(a=>a.patientId===p.id).length,r=document.createElement("div");r.className="patientRow";r.innerHTML=`<div class="avatar" style="background:${color(p.id)}">${esc(p.name.slice(0,1))}</div><div class="grow"><b>${esc(p.name)}${p.phone4?` · ${esc(p.phone4)}`:""}</b><div>${n} 次治疗记录${p.longNote?` · ${esc(p.longNote)}`:""}</div></div><button class="linkbtn">查看</button>`;r.querySelector(".linkbtn").onclick=()=>openPatient(p.id);b.appendChild(r)})}
-function fillPatients(){let s=$("bp");s.innerHTML=db.patients.length?db.patients.map(p=>`<option value="${p.id}">${esc(p.name)}${p.phone4?" · "+esc(p.phone4):""}</option>`).join(""):'<option value="">请先新增患者</option>'}
-function fillTimes(){let ds=$("bd").value,du=Number($("bdu").value),old=$("bt").value,arr=times.filter(t=>valid(tm(t),du)&&lane(ds,tm(t),du)>=0);$("bt").innerHTML=arr.map(t=>`<option>${t}</option>`).join("");if(arr.includes(old))$("bt").value=old}
-function openBooking(ds=day,t=""){if(!db.patients.length){openPatient();return}$("bd").value=ds;$("bdu").value="90";fillPatients();fillTimes();if([...$("bt").options].some(o=>o.value===t))$("bt").value=t;$("bookingDlg").showModal()}
-function openPatient(id=null){let p=id?patient(id):null;$("pid").value=p?.id||"";$("pname").value=p?.name||"";$("phone4").value=p?.phone4||"";$("plong").value=p?.longNote||"";$("ptitle").textContent=p?"患者档案":"新增患者";let h=$("history");if(!p){h.innerHTML="";}else{let arr=db.appointments.filter(a=>a.patientId===p.id).sort((a,b)=>(b.date+a.start)-(a.date+b.start));h.innerHTML='<div class="title" style="margin-top:12px">治疗历史</div>'+(arr.length?arr.map(a=>`<div class="hist"><b>${a.date} · ${ft(a.start)}–${ft(a.end)} · ${esc(a.disease)}</b>${a.note?`<div>${esc(a.note)}</div>`:""}<div><button class="linkbtn rebook" data-id="${a.id}">再次预约</button></div></div>`).join(""):'<div class="empty">暂无治疗记录</div>');h.querySelectorAll(".rebook").forEach(x=>x.onclick=()=>{let a=db.appointments.find(z=>z.id===Number(x.dataset.id));$("patientDlg").close();openBooking(day);$("bp").value=p.id;$("bdisease").value=a.disease;$("bdu").value=a.end-a.start;fillTimes()})}$("patientDlg").showModal()}
-function renderAll(){renderDay();renderWeek();renderPatients()}
-document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>{document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===n));document.querySelectorAll(".page").forEach(x=>x.classList.toggle("active",x.id===n.dataset.page));if(n.dataset.page==="today"&&day!==today()){day=today();renderDay()}})
-$("prevDay").onclick=()=>{day=iso(plus(date(day),-1));renderDay()};$("nextDay").onclick=()=>{day=iso(plus(date(day),1));renderDay()};$("prevWeek").onclick=()=>{weekStart=plus(weekStart,-7);renderWeek()};$("nextWeek").onclick=()=>{weekStart=plus(weekStart,7);renderWeek()};$("addBtn").onclick=()=>openBooking();$("newPatient").onclick=()=>openPatient();$("search").oninput=renderPatients;document.querySelectorAll(".close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
-$("bd").onchange=fillTimes;$("bdu").onchange=fillTimes;
-$("patientForm").onsubmit=e=>{e.preventDefault();let id=Number($("pid").value),name=$("pname").value.trim(),phone=$("phone4").value.trim(),longNote=$("plong").value.trim();if(phone&&!/^\d{1,4}$/.test(phone))return alert("手机号后四位请只填写数字");let p=id?patient(id):null;if(p)Object.assign(p,{name,phone4:phone,longNote});else db.patients.push({id:newid(),name,phone4:phone,longNote});save();$("patientDlg").close();renderAll()};
-$("bookingForm").onsubmit=e=>{e.preventDefault();let pid=Number($("bp").value),ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value),disease=$("bdisease").value.trim(),note=$("bnote").value.trim();if(!pid||!t||!disease)return;let s=tm(t),l=lane(ds,s,du);if(l<0)return alert("该时间段已经无法预约");db.appointments.push({id:newid(),patientId:pid,date:ds,start:s,end:s+du,lane:l,disease,note});save();$("bdisease").value="";$("bnote").value="";$("bookingDlg").close();renderAll()};
+(function(){
+"use strict";
+var KEY="zhenxuStableV21";
+var times=["08:00","08:30","09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"];
+var windows=[[480,690],[810,1020]];
+var colors=["#edf5ff","#eef8f1","#f6f0fb","#fff4e9","#fceff2","#edf7f7"];
+var db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'{"patients":[],"appointments":[]}');}
+catch(e){db={patients:[],appointments:[]};}
+if(!db.patients)db.patients=[];
+if(!db.appointments)db.appointments=[];
+
+var currentDay=iso(new Date());
+var weekAnchor=monday(new Date());
+var dragId=null;
+
+function $(id){return document.getElementById(id);}
+function pad(n){return String(n).length<2?"0"+n:String(n);}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function parseDate(s){var a=s.split("-");return new Date(Number(a[0]),Number(a[1])-1,Number(a[2]));}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x;}
+function plus(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function tm(t){var a=t.split(":");return Number(a[0])*60+Number(a[1]);}
+function ft(m){return pad(Math.floor(m/60))+":"+pad(m%60);}
+function valid(s,d){var i;for(i=0;i<windows.length;i++){if(s>=windows[i][0]&&s+d<=windows[i][1])return true;}return false;}
+function overlap(a,b,c,d){return a<d&&c<b;}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));}
+function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function newid(){return Date.now()+Math.floor(Math.random()*1000);}
+function dayApps(ds){return db.appointments.filter(function(a){return a.date===ds;});}
+function findPatient(id){var i;for(i=0;i<db.patients.length;i++)if(db.patients[i].id===id)return db.patients[i];return null;}
+function lane(ds,s,d,ignore){var l,i,arr=dayApps(ds);for(l=0;l<2;l++){var ok=true;for(i=0;i<arr.length;i++){if(arr[i].id!==ignore&&arr[i].lane===l&&overlap(s,s+d,arr[i].start,arr[i].end)){ok=false;break;}}if(ok)return l;}return -1;}
+function patientColor(id){var i;for(i=0;i<db.patients.length;i++)if(db.patients[i].id===id)return colors[i%colors.length];return colors[0];}
+function appAt(ds,minute,l){var a=dayApps(ds),i;for(i=0;i<a.length;i++){if(a[i].lane===l&&overlap(minute,minute+30,a[i].start,a[i].end))return a[i];}return null;}
+
+function showPage(pageId){
+  var pages=document.querySelectorAll(".page"),navs=document.querySelectorAll(".nav"),i;
+  for(i=0;i<pages.length;i++)pages[i].className=pages[i].id===pageId?"page active":"page";
+  for(i=0;i<navs.length;i++)navs[i].className=navs[i].getAttribute("data-page")===pageId?"nav active":"nav";
+  if(pageId==="todayPage"){currentDay=iso(new Date());renderDay();}
+  if(pageId==="weekPage")renderWeek();
+  if(pageId==="patientsPage")renderPatients();
+}
+
+function makeApptButton(a,continuation){
+  var p=findPatient(a.patientId),b=document.createElement("button");
+  b.type="button";b.className="appt";b.style.background=patientColor(a.patientId);
+  if(continuation){
+    b.innerHTML="<span>↳ "+esc(p?p.name:"患者")+"</span>";
+  }else{
+    b.innerHTML="<b>"+esc(p?p.name:"患者")+"</b><span>"+esc(a.disease)+" · "+ft(a.start)+"–"+ft(a.end)+"</span>";
+    b.setAttribute("data-id",String(a.id));
+    b.addEventListener("click",function(){
+      if(b.getAttribute("data-moved")==="1"){b.setAttribute("data-moved","0");return;}
+      openPatient(a.patientId);
+    });
+    setupDesktopDrag(b,a);
+    setupTouchDrag(b,a);
+  }
+  return b;
+}
+
+function renderDay(){
+  var d=parseDate(currentDay),wd=["日","一","二","三","四","五","六"][d.getDay()];
+  $("dayTitle").innerHTML=(d.getMonth()+1)+"月"+d.getDate()+"日 周"+wd+"<small>"+(currentDay===iso(new Date())?"今天":"日视图")+"</small>";
+  var box=$("daySchedule");box.innerHTML='<div class="shead"><div>时间</div><div>诊位 A</div><div>诊位 B</div></div>';
+  var i,l,t,r,c,a,f;
+  for(i=0;i<times.length;i++){
+    t=times[i];
+    if(t==="13:30"){
+      var lunch=document.createElement("div");lunch.className="lunch";lunch.textContent="午休 · 11:30–13:30";box.appendChild(lunch);
+    }
+    r=document.createElement("div");r.className="srow";
+    var td=document.createElement("div");td.className="time";td.textContent=t;r.appendChild(td);
+    for(l=0;l<2;l++){
+      c=document.createElement("div");c.className="cell";c.setAttribute("data-date",currentDay);c.setAttribute("data-time",t);
+      a=appAt(currentDay,tm(t),l);
+      if(a)c.appendChild(makeApptButton(a,a.start!==tm(t)));
+      else{
+        f=document.createElement("button");f.type="button";f.className="free";f.textContent="可约";
+        (function(ds,tt){f.addEventListener("click",function(){openBooking(ds,tt);});})(currentDay,t);
+        c.appendChild(f);
+      }
+      setupDropCell(c);
+      r.appendChild(c);
+    }
+    box.appendChild(r);
+  }
+}
+
+function renderWeek(){
+  var end=plus(weekAnchor,6);
+  $("weekTitle").innerHTML=(weekAnchor.getMonth()+1)+"月"+weekAnchor.getDate()+"日 — "+(end.getMonth()+1)+"月"+end.getDate()+"日<small>电脑拖动；手机长按约 0.45 秒后拖动</small>";
+  var g=$("weekGrid");g.innerHTML="";
+  var blank=document.createElement("div");blank.className="wh";g.appendChild(blank);
+  var days=[],i,l,t,d,ds,h,ti,c,a,f;
+  for(i=0;i<7;i++){
+    d=plus(weekAnchor,i);days.push(d);
+    h=document.createElement("div");h.className="wh"+(iso(d)===iso(new Date())?" today":"");
+    h.innerHTML="周"+["一","二","三","四","五","六","日"][i]+"<br>"+(d.getMonth()+1)+"/"+d.getDate();g.appendChild(h);
+  }
+  for(i=0;i<times.length;i++){
+    t=times[i];
+    ti=document.createElement("div");ti.className="wtime";ti.textContent=t;g.appendChild(ti);
+    for(var j=0;j<days.length;j++){
+      ds=iso(days[j]);c=document.createElement("div");c.className="wcell";c.setAttribute("data-date",ds);c.setAttribute("data-time",t);
+      for(l=0;l<2;l++){
+        a=appAt(ds,tm(t),l);
+        if(a)c.appendChild(makeApptButton(a,a.start!==tm(t)));
+        else{
+          f=document.createElement("button");f.type="button";f.className="free";f.textContent="·";
+          (function(x,tt){f.addEventListener("click",function(){openBooking(x,tt);});})(ds,t);
+          c.appendChild(f);
+        }
+      }
+      setupDropCell(c);g.appendChild(c);
+    }
+  }
+}
+
+function renderPatients(){
+  var q=$("search").value.replace(/^\s+|\s+$/g,"").toLowerCase();
+  var box=$("patientList");box.innerHTML="";
+  var count=0,i,p,n,row;
+  for(i=0;i<db.patients.length;i++){
+    p=db.patients[i];
+    if(q&&p.name.toLowerCase().indexOf(q)<0&&String(p.phone4||"").indexOf(q)<0)continue;
+    count++;
+    n=db.appointments.filter(function(a){return a.patientId===p.id;}).length;
+    row=document.createElement("div");row.className="patientRow";
+    row.innerHTML='<div class="avatar" style="background:'+patientColor(p.id)+'">'+esc(p.name.charAt(0))+'</div>'+
+      '<div class="grow"><b>'+esc(p.name)+(p.phone4?' · '+esc(p.phone4):'')+'</b>'+
+      '<div>'+n+' 次治疗记录'+(p.longNote?' · '+esc(p.longNote):'')+'</div></div>'+
+      '<button type="button" class="linkbtn">查看</button>';
+    (function(id,r){r.querySelector(".linkbtn").addEventListener("click",function(){openPatient(id);});})(p.id,row);
+    box.appendChild(row);
+  }
+  if(!count)box.innerHTML='<div class="empty">还没有患者档案。</div>';
+}
+
+function fillPatientSelect(){
+  var s=$("bp"),i,p;s.innerHTML="";
+  if(!db.patients.length){var o=document.createElement("option");o.value="";o.textContent="请先新增患者";s.appendChild(o);return;}
+  for(i=0;i<db.patients.length;i++){p=db.patients[i];var op=document.createElement("option");op.value=String(p.id);op.textContent=p.name+(p.phone4?" · "+p.phone4:"");s.appendChild(op);}
+}
+function fillTimes(){
+  var ds=$("bd").value,du=Number($("bdu").value),old=$("bt").value,s=$("bt");s.innerHTML="";
+  var i,t,m,l,op;for(i=0;i<times.length;i++){t=times[i];m=tm(t);l=lane(ds,m,du,null);if(valid(m,du)&&l>=0){op=document.createElement("option");op.value=t;op.textContent=t;s.appendChild(op);}}
+  if(old){for(i=0;i<s.options.length;i++)if(s.options[i].value===old){s.value=old;break;}}
+}
+function openBooking(ds,t){
+  if(!db.patients.length){openPatient(null);return;}
+  fillPatientSelect();$("bd").value=ds||currentDay;$("bdu").value="90";fillTimes();
+  if(t){var i;for(i=0;i<$("bt").options.length;i++)if($("bt").options[i].value===t){$("bt").value=t;break;}}
+  $("bookingDialog").showModal();
+}
+function openPatient(id){
+  var p=id?findPatient(id):null;
+  $("pid").value=p?String(p.id):"";
+  $("pname").value=p?p.name:"";$("phone4").value=p&&p.phone4?p.phone4:"";$("plong").value=p&&p.longNote?p.longNote:"";
+  $("patientTitle").textContent=p?"患者档案":"新增患者";
+  var h=$("history");h.innerHTML="";
+  if(p){
+    var title=document.createElement("div");title.className="mtitle";title.style.marginTop="12px";title.textContent="治疗历史";h.appendChild(title);
+    var arr=db.appointments.filter(function(a){return a.patientId===p.id;});
+    arr.sort(function(a,b){if(a.date===b.date)return b.start-a.start;return a.date<b.date?1:-1;});
+    if(!arr.length){var e=document.createElement("div");e.className="empty";e.textContent="暂无治疗记录";h.appendChild(e);}
+    for(var i=0;i<arr.length;i++){
+      (function(a){
+        var x=document.createElement("div");x.className="hist";
+        x.innerHTML="<b>"+esc(a.date)+" · "+ft(a.start)+"–"+ft(a.end)+" · "+esc(a.disease)+"</b>"+
+          (a.note?"<div>"+esc(a.note)+"</div>":"")+
+          '<div><button type="button" class="linkbtn rebook">再次预约</button></div>';
+        x.querySelector(".rebook").addEventListener("click",function(){
+          $("patientDialog").close();openBooking(currentDay,"");$("bp").value=String(p.id);$("bdisease").value=a.disease;$("bdu").value=String(a.end-a.start);fillTimes();
+        });h.appendChild(x);
+      })(arr[i]);
+    }
+  }
+  $("patientDialog").showModal();
+}
+
+function setupDesktopDrag(el,a){
+  el.draggable=true;
+  el.addEventListener("dragstart",function(e){dragId=a.id;el.classList.add("dragging");if(e.dataTransfer)e.dataTransfer.setData("text/plain",String(a.id));});
+  el.addEventListener("dragend",function(){dragId=null;el.classList.remove("dragging");clearTargets();});
+}
+function clearTargets(){var xs=document.querySelectorAll(".target"),i;for(i=0;i<xs.length;i++)xs[i].classList.remove("target");}
+function cellFromPoint(x,y){var el=document.elementFromPoint(x,y);return el&&el.closest?el.closest(".cell,.wcell"):null;}
+function canMove(a,cell){if(!cell)return false;var du=a.end-a.start,s=tm(cell.getAttribute("data-time"));return valid(s,du)&&lane(cell.getAttribute("data-date"),s,du,a.id)>=0;}
+function moveBooking(a,cell){if(!canMove(a,cell))return;var du=a.end-a.start,s=tm(cell.getAttribute("data-time")),ds=cell.getAttribute("data-date"),l=lane(ds,s,du,a.id);a.date=ds;a.start=s;a.end=s+du;a.lane=l;save();renderAll();}
+function setupDropCell(cell){
+  cell.addEventListener("dragover",function(e){var a=findApp(dragId);if(a&&canMove(a,cell)){e.preventDefault();cell.classList.add("target");}});
+  cell.addEventListener("dragleave",function(){cell.classList.remove("target");});
+  cell.addEventListener("drop",function(e){e.preventDefault();cell.classList.remove("target");var a=findApp(dragId);if(a)moveBooking(a,cell);});
+}
+function findApp(id){var i;for(i=0;i<db.appointments.length;i++)if(db.appointments[i].id===id)return db.appointments[i];return null;}
+
+function setupTouchDrag(el,a){
+  var timer=null,startX=0,startY=0,active=false;
+  el.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse")return;
+    startX=e.clientX;startY=e.clientY;active=false;
+    timer=setTimeout(function(){
+      active=true;dragId=a.id;el.setAttribute("data-moved","1");el.classList.add("dragging");
+      try{el.setPointerCapture(e.pointerId);}catch(err){}
+      try{if(navigator.vibrate)navigator.vibrate(18);}catch(err2){}
+    },450);
+  });
+  el.addEventListener("pointermove",function(e){
+    if(e.pointerType==="mouse")return;
+    if(!active){
+      var dx=e.clientX-startX,dy=e.clientY-startY;if(Math.sqrt(dx*dx+dy*dy)>12){clearTimeout(timer);timer=null;}return;
+    }
+    if(e.cancelable)e.preventDefault();clearTargets();
+    var c=cellFromPoint(e.clientX,e.clientY);if(c&&canMove(a,c))c.classList.add("target");
+  });
+  function finish(e){
+    clearTimeout(timer);timer=null;if(!active)return;
+    if(e.cancelable)e.preventDefault();
+    var c=cellFromPoint(e.clientX,e.clientY);if(c&&canMove(a,c))moveBooking(a,c);
+    active=false;dragId=null;clearTargets();el.classList.remove("dragging");
+    setTimeout(function(){el.setAttribute("data-moved","0");},300);
+  }
+  el.addEventListener("pointerup",finish);
+  el.addEventListener("pointercancel",function(){clearTimeout(timer);timer=null;active=false;dragId=null;clearTargets();el.classList.remove("dragging");});
+}
+
+function renderAll(){renderDay();renderWeek();renderPatients();}
+
+var navs=document.querySelectorAll(".nav");
+for(var ni=0;ni<navs.length;ni++){navs[ni].addEventListener("click",function(){showPage(this.getAttribute("data-page"));});}
+$("prevDay").addEventListener("click",function(){currentDay=iso(plus(parseDate(currentDay),-1));renderDay();});
+$("nextDay").addEventListener("click",function(){currentDay=iso(plus(parseDate(currentDay),1));renderDay();});
+$("prevWeek").addEventListener("click",function(){weekAnchor=plus(weekAnchor,-7);renderWeek();});
+$("nextWeek").addEventListener("click",function(){weekAnchor=plus(weekAnchor,7);renderWeek();});
+$("addBtn").addEventListener("click",function(){openBooking(currentDay,"");});
+$("newPatientBtn").addEventListener("click",function(){openPatient(null);});
+$("search").addEventListener("input",renderPatients);
+$("bd").addEventListener("change",fillTimes);
+$("bdu").addEventListener("change",fillTimes);
+$("bookingCancel").addEventListener("click",function(){$("bookingDialog").close();});
+$("patientCancel").addEventListener("click",function(){$("patientDialog").close();});
+
+$("patientForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var id=Number($("pid").value),name=$("pname").value.replace(/^\s+|\s+$/g,""),phone=$("phone4").value.replace(/\s/g,""),note=$("plong").value.replace(/^\s+|\s+$/g,"");
+  if(!name)return;
+  if(phone&&!/^\d{1,4}$/.test(phone)){alert("手机号后四位请只填写数字");return;}
+  var p=id?findPatient(id):null;
+  if(p){p.name=name;p.phone4=phone;p.longNote=note;}
+  else db.patients.push({id:newid(),name:name,phone4:phone,longNote:note});
+  save();$("patientDialog").close();renderAll();
+});
+
+$("bookingForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var pid=Number($("bp").value),ds=$("bd").value,t=$("bt").value,du=Number($("bdu").value);
+  var disease=$("bdisease").value.replace(/^\s+|\s+$/g,""),note=$("bnote").value.replace(/^\s+|\s+$/g,"");
+  if(!pid||!ds||!t||!disease)return;
+  var s=tm(t),l=lane(ds,s,du,null);if(l<0||!valid(s,du)){alert("该时间段已经无法预约");return;}
+  db.appointments.push({id:newid(),patientId:pid,date:ds,start:s,end:s+du,lane:l,disease:disease,note:note});
+  save();$("bdisease").value="";$("bnote").value="";$("bookingDialog").close();renderAll();
+});
+
+window.onerror=function(){try{$("notice").style.display="block";}catch(e){}};
 renderAll();
-})();</script></body></html>
+})();
+</script>
+</body>
+</html>
