@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>诊序</title>
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--bg:#f4f8f7;--card:#fff;--soft:#edf6f4;--line:#dce8e5;--text:#17312d;--muted:#748783;--accent:#0f766e;--accent2:#d9f0eb;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1280px;margin:auto;padding:18px}.top{display:flex;gap:14px;align-items:end;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+h1{margin:0;font-size:25px}.sub{font-size:12px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{height:40px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:0 12px;color:var(--text)}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.weeknav{display:flex;gap:8px;align-items:center;margin-bottom:12px}.weeklabel{font-weight:700;min-width:190px}.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px;background:#fff}
+.weekgrid{display:grid;grid-template-columns:64px repeat(7,minmax(130px,1fr));min-width:980px;position:relative}.head{position:sticky;top:0;z-index:3;background:#f8fbfa;border-bottom:1px solid var(--line);padding:10px 6px;text-align:center;font-size:12px}.head.today{color:var(--accent);font-weight:800}
+.time{padding:8px 6px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}.cell{min-height:58px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.lunch{grid-column:1/-1;background:#f8fbfa;color:var(--muted);font-size:11px;padding:8px;border-bottom:1px solid var(--line)}
+.slot{border:1px dashed transparent;border-radius:8px;min-width:0;padding:4px;background:transparent;color:#a1afac;font-size:10px}.slot:hover{border-color:var(--line);color:var(--accent)}
+.appt{border:0;border-radius:8px;background:var(--soft);padding:5px;text-align:left;min-width:0;color:var(--text);touch-action:none}.appt b,.appt span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appt b{font-size:11px}.appt span{font-size:9px;color:var(--muted);margin-top:2px}.appt.dragging{opacity:.35}.appt.touch-dragging{opacity:.5;outline:2px solid var(--accent);outline-offset:1px}.touch-target{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent2)}.drop-ok{outline:2px solid var(--accent);outline-offset:-2px;background:var(--accent2)}
+.panel{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.title{font-size:14px;font-weight:800;margin-bottom:10px}
+form{display:grid;grid-template-columns:1.1fr 1.2fr .8fr .9fr auto;gap:8px;align-items:end}.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.field input,.field select{height:40px;width:100%;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fff}.msg{font-size:11px;color:var(--muted);margin-top:8px;min-height:16px}
+.list{display:flex;flex-direction:column;gap:7px}.row{display:flex;align-items:center;gap:8px;padding:8px;border-top:1px solid var(--line)}.row:first-child{border-top:0}.rowmain{flex:1;min-width:0}.rowmain b{font-size:12px}.rowmain div{font-size:10px;color:var(--muted);margin-top:3px}.del{border:0;background:transparent;color:var(--danger);padding:7px}
+dialog{border:0;border-radius:14px;width:min(92vw,400px);padding:0}dialog::backdrop{background:#0005}.modal{padding:16px}.modal .field{margin-bottom:10px}.modalactions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:800px){.panel{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}.formbtn{grid-column:1/-1}.app{padding:11px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div><h1>诊序</h1><div class="sub">患者治疗时间 · 周排班 · 同时最多 2 位</div></div>
+    <div class="actions"><button class="btn" id="todayBtn">本周</button><button class="btn primary" id="newBtn">＋ 新增预约</button></div>
+  </div>
+  <div class="weeknav">
+    <button class="btn" id="prev">‹</button><button class="btn" id="next">›</button>
+    <div class="weeklabel" id="weekLabel"></div>
+    <div class="sub">电脑直接拖动；手机长按患者约 0.45 秒后拖动；点击预约可编辑</div>
+  </div>
+  <div class="gridwrap"><div id="weekGrid" class="weekgrid"></div></div>
+
+  <div class="panel">
+    <section class="card" id="formCard">
+      <div class="title">快速预约</div>
+      <form id="form">
+        <div class="field"><label>患者姓名</label><input id="name" required placeholder="张女士"></div>
+        <div class="field"><label>疾病名称</label><input id="disease" required placeholder="颈椎病"></div>
+        <div class="field"><label>时长</label><select id="duration"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90" selected>90 分钟</option></select></div>
+        <div class="field"><label>开始时间</label><select id="start"></select></div>
+        <button class="btn primary formbtn" type="submit">加入</button>
+      </form>
+      <div class="msg" id="msg">点击周视图中的空白时间，也可以直接选择预约时间。</div>
+    </section>
+    <section class="card">
+      <div class="title">本周预约</div><div id="list" class="list"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="editDialog"><div class="modal">
+<div class="title">编辑预约</div>
+<form id="editForm" style="display:block">
+<input id="eid" type="hidden">
+<div class="field"><label>患者姓名</label><input id="ename" required></div>
+<div class="field"><label>疾病名称</label><input id="edisease" required></div>
+<div class="field"><label>时长</label><select id="eduration"><option value="30">30 分钟</option><option value="60">60 分钟</option><option value="90">90 分钟</option></select></div>
+<div class="modalactions"><button type="button" class="btn" id="cancel">取消</button><button type="submit" class="btn primary">保存</button></div>
+</form></div></dialog>
+
+<script>
+(()=>{
+const KEY="zhenxuDataV2", times=["08:00","08:30","09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"], windows=[[480,690],[810,1020]];
+let data=JSON.parse(localStorage.getItem(KEY)||"[]"), anchor=monday(new Date()), selectedDate=iso(new Date()), dragId=null;
+const $=x=>document.getElementById(x), pad=n=>String(n).padStart(2,"0");
+function iso(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function monday(d){let x=new Date(d.getFullYear(),d.getMonth(),d.getDate()),day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function plus(d,n){let x=new Date(d);x.setDate(x.getDate()+n);return x}
+function tm(t){let [h,m]=t.split(":").map(Number);return h*60+m} function ft(m){return `${pad(Math.floor(m/60))}:${pad(m%60)}`}
+function valid(s,d){return windows.some(([a,b])=>s>=a&&s+d<=b)} function ov(a,b,c,d){return a<d&&c<b}
+function dayData(date){return data.filter(x=>x.date===date)}
+function lane(date,s,d,ignore=null){for(let l=0;l<2;l++)if(!dayData(date).some(x=>x.id!==ignore&&x.lane===l&&ov(s,s+d,x.start,x.end)))return l;return -1}
+function available(date,d,ignore=null){return times.filter(t=>valid(tm(t),d)&&lane(date,tm(t),d,ignore)>=0)}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function id(){return Date.now()+Math.floor(Math.random()*1000)}
+function render(){
+ const g=$("weekGrid");g.innerHTML='<div class="head"></div>';
+ const days=[];for(let i=0;i<7;i++)days.push(plus(anchor,i));
+ days.forEach(d=>{let h=document.createElement("div");h.className="head"+(iso(d)===iso(new Date())?" today":"");h.innerHTML=`${["一","二","三","四","五","六","日"][(d.getDay()+6)%7]}<br>${d.getMonth()+1}/${d.getDate()}`;g.appendChild(h)});
+ times.forEach((t,idx)=>{
+   if(t==="13:30"){let x=document.createElement("div");x.className="lunch";x.textContent="午休 · 11:30–13:30";g.appendChild(x)}
+   let ti=document.createElement("div");ti.className="time";ti.textContent=t;g.appendChild(ti);
+   days.forEach(d=>{
+    const ds=iso(d), cell=document.createElement("div");cell.className="cell";cell.dataset.date=ds;cell.dataset.time=t;
+    for(let l=0;l<2;l++){
+      let b=dayData(ds).find(x=>x.lane===l&&ov(tm(t),tm(t)+30,x.start,x.end));
+      if(b){let bt=document.createElement("button");bt.className="appt"+(b.start===tm(t)?"":"");bt.draggable=b.start===tm(t);bt.dataset.id=b.id;
+        bt.innerHTML=b.start===tm(t)?`<b>${esc(b.name)}</b><span>${esc(b.disease)} ${ft(b.start)}–${ft(b.end)}</span>`:`<span>↳ ${esc(b.name)}</span>`;
+        bt.addEventListener("click",e=>{if(bt.dataset.touchMoved==="1"){bt.dataset.touchMoved="0";return}openEdit(b.id)});
+        if(bt.draggable){
+          bt.addEventListener("dragstart",e=>{dragId=b.id;bt.classList.add("dragging");e.dataTransfer.setData("text/plain",String(b.id))});
+          bt.addEventListener("dragend",()=>{dragId=null;bt.classList.remove("dragging")});
+          setupTouchDrag(bt,b);
+        }
+        cell.appendChild(bt)
+      }else{let f=document.createElement("button");f.className="slot";f.textContent="可约";f.addEventListener("click",()=>selectSlot(ds,t));cell.appendChild(f)}
+    }
+    cell.addEventListener("dragover",e=>{if(!dragId)return;let b=data.find(x=>x.id===dragId);if(b&&valid(tm(t),b.end-b.start)&&lane(ds,tm(t),b.end-b.start,b.id)>=0){e.preventDefault();cell.classList.add("drop-ok")}});
+    cell.addEventListener("dragleave",()=>cell.classList.remove("drop-ok"));
+    cell.addEventListener("drop",e=>{e.preventDefault();cell.classList.remove("drop-ok");moveBooking(dragId,ds,t)});
+    g.appendChild(cell)
+   })
+ });
+ $("weekLabel").textContent=`${anchor.getFullYear()}年 ${anchor.getMonth()+1}月${anchor.getDate()}日 — ${plus(anchor,6).getMonth()+1}月${plus(anchor,6).getDate()}日`;
+ renderStart();renderList()
+}
+function renderStart(){let arr=available(selectedDate,Number($("duration").value));$("start").innerHTML=arr.map(t=>`<option>${t}</option>`).join("");$("msg").textContent=arr.length?`当前预约日期：${selectedDate}`:"该日期没有符合当前时长的连续空位。"}
+function selectSlot(ds,t){selectedDate=ds;renderStart();if([...$("start").options].some(o=>o.value===t))$("start").value=t;$("name").focus();$("formCard").scrollIntoView({behavior:"smooth",block:"nearest"})}
+function moveBooking(idv,ds,t){let b=data.find(x=>x.id===idv);if(!b)return;let d=b.end-b.start,s=tm(t),l=lane(ds,s,d,b.id);if(valid(s,d)&&l>=0){b.date=ds;b.start=s;b.end=s+d;b.lane=l;save();render()}}
+
+let touchState=null;
+function clearTouchTargets(){document.querySelectorAll(".touch-target").forEach(x=>x.classList.remove("touch-target"))}
+function cellFromPoint(x,y){
+  const el=document.elementFromPoint(x,y);
+  return el?el.closest(".cell"):null
+}
+function setupTouchDrag(el,b){
+  let timer=null,startX=0,startY=0,active=false;
+  el.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="mouse")return;
+    startX=e.clientX;startY=e.clientY;active=false;
+    timer=setTimeout(()=>{
+      active=true;dragId=b.id;touchState={id:b.id,el};
+      el.dataset.touchMoved="1";el.classList.add("touch-dragging");
+      try{el.setPointerCapture(e.pointerId)}catch{}
+      if(navigator.vibrate)navigator.vibrate(20);
+    },450);
+  });
+  el.addEventListener("pointermove",e=>{
+    if(e.pointerType==="mouse")return;
+    if(!active){
+      if(Math.hypot(e.clientX-startX,e.clientY-startY)>12){clearTimeout(timer);timer=null}
+      return;
+    }
+    e.preventDefault();
+    clearTouchTargets();
+    const cell=cellFromPoint(e.clientX,e.clientY);
+    if(!cell)return;
+    const du=b.end-b.start,s=tm(cell.dataset.time);
+    if(valid(s,du)&&lane(cell.dataset.date,s,du,b.id)>=0)cell.classList.add("touch-target");
+  });
+  const finish=e=>{
+    clearTimeout(timer);timer=null;
+    if(!active)return;
+    e.preventDefault();
+    const cell=cellFromPoint(e.clientX,e.clientY);
+    const du=b.end-b.start;
+    if(cell){
+      const s=tm(cell.dataset.time);
+      if(valid(s,du)&&lane(cell.dataset.date,s,du,b.id)>=0)moveBooking(b.id,cell.dataset.date,cell.dataset.time);
+    }
+    active=false;dragId=null;touchState=null;clearTouchTargets();el.classList.remove("touch-dragging");
+    setTimeout(()=>{el.dataset.touchMoved="0"},300);
+  };
+  el.addEventListener("pointerup",finish);
+  el.addEventListener("pointercancel",e=>{clearTimeout(timer);active=false;dragId=null;touchState=null;clearTouchTargets();el.classList.remove("touch-dragging")});
+}
+function renderList(){let start=iso(anchor),end=iso(plus(anchor,6)),arr=data.filter(x=>x.date>=start&&x.date<=end).sort((a,b)=>a.date.localeCompare(b.date)||a.start-b.start),box=$("list");box.innerHTML=arr.length?"":'<div class="sub">本周暂无预约。</div>';arr.forEach(b=>{let r=document.createElement("div");r.className="row";r.innerHTML=`<div class="rowmain"><b>${esc(b.name)} · ${esc(b.disease)}</b><div>${b.date} · ${ft(b.start)}–${ft(b.end)} · 诊位 ${b.lane?"B":"A"}</div></div><button class="del">删除</button>`;r.querySelector(".rowmain").addEventListener("click",()=>openEdit(b.id));r.querySelector(".del").addEventListener("click",()=>{if(confirm("删除这条预约？")){data=data.filter(x=>x.id!==b.id);save();render()}});box.appendChild(r)})}
+function openEdit(i){let b=data.find(x=>x.id===i);if(!b)return;$("eid").value=i;$("ename").value=b.name;$("edisease").value=b.disease;$("eduration").value=b.end-b.start;$("editDialog").showModal()}
+$("form").addEventListener("submit",e=>{e.preventDefault();let n=$("name").value.trim(),di=$("disease").value.trim(),du=Number($("duration").value),t=$("start").value;if(!n||!di||!t)return;let s=tm(t),l=lane(selectedDate,s,du);if(l<0)return;data.push({id:id(),date:selectedDate,name:n,disease:di,start:s,end:s+du,lane:l});save();$("name").value="";$("disease").value="";render()});
+$("duration").addEventListener("change",renderStart);$("prev").onclick=()=>{anchor=plus(anchor,-7);render()};$("next").onclick=()=>{anchor=plus(anchor,7);render()};$("todayBtn").onclick=()=>{anchor=monday(new Date());selectedDate=iso(new Date());render()};$("newBtn").onclick=()=>{$("formCard").scrollIntoView({behavior:"smooth"});$("name").focus()};
+$("cancel").onclick=()=>$("editDialog").close();$("editForm").addEventListener("submit",e=>{e.preventDefault();let b=data.find(x=>x.id===Number($("eid").value));if(!b)return;let du=Number($("eduration").value),l=lane(b.date,b.start,du,b.id);if(l<0||!valid(b.start,du)){alert("当前开始时间无法容纳新的治疗时长，请先拖动到合适时间。");return}b.name=$("ename").value.trim();b.disease=$("edisease").value.trim();b.end=b.start+du;b.lane=l;save();$("editDialog").close();render()});
+render();
+})();
+</script>
+</body></html>

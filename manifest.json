@@ -1,0 +1,9 @@
+{
+  "name": "诊序",
+  "short_name": "诊序",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f7",
+  "theme_color": "#0f766e",
+  "lang": "zh-CN"
+}
